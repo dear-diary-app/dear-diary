@@ -62,3 +62,8 @@
 .dd-dm-instant-peek>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transform:rotate(7deg) scale(1.2);pointer-events:none;}
 .dd-instant-peek-placeholder{position:absolute;inset:0;display:grid;place-items:center;font-size:29px;background:linear-gradient(150deg,#c2a5b5,#9187ac);transform:rotate(7deg) scale(1.2);}
 .dd-dm-instant-peek:disabled{opacity:.5}
+
+/* Cover artwork is separate from the unchanged profile photos. */
+.dd-inbox-track-cover{width:42px;height:42px;object-fit:cover;border-radius:7px;flex-shrink:0}
+.dd-inbox-own-track-meta:has(>.dd-inbox-track-cover){display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+.dd-inbox-own-track-meta>div{min-width:0}.dd-inbox-own-track-meta:has(>.dd-inbox-track-cover) .dd-inbox-own-song-artist{margin-bottom:0}
