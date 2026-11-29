@@ -62,14 +62,18 @@ create trigger activity_feed_reaction after insert or update on public.feed_reac
 create trigger activity_feed_comment after insert on public.feed_comments for each row execute function public.activity_source_event();
 create trigger activity_web_reminder after insert on public.push_deliveries for each row execute function public.activity_source_event();
 create trigger activity_native_reminder after insert on public.android_push_deliveries for each row execute function public.activity_source_event();
+-- Cooldown survives inbox trimming and mark-as-read.
+create table public.activity_online_cooldowns(recipient_id uuid not null references public.profiles(id)on delete cascade,actor_id uuid not null references public.profiles(id)on delete cascade,last_at timestamptz not null,primary key(recipient_id,actor_id));
+alter table public.activity_online_cooldowns enable row level security;revoke all on public.activity_online_cooldowns from public,anon,authenticated;grant all on public.activity_online_cooldowns to service_role;
 -- Trigger sees an offline-to-online lease insertion, not every heartbeat or second device.
 create function public.activity_presence()returns trigger language plpgsql security definer set search_path=public as $$
-declare recipient uuid;
+declare recipient uuid;eligible boolean:=false;
 begin
  if new.expires_at<=clock_timestamp()or exists(select from public.chat_presence_sessions where user_id=new.user_id and session_id<>new.session_id and expires_at>clock_timestamp())then return new;end if;
- recipient:=public.friend_id(new.user_id);if recipient is null then return new;end if;
+ recipient:=public.friend_id(new.user_id);if recipient is null or not public.activity_enabled(recipient,'online')then return new;end if;
  perform pg_advisory_xact_lock(hashtextextended(recipient::text,86));
- if not exists(select from public.activity_notices where recipient_id=recipient and actor_id=new.user_id and kind='online'and created_at>clock_timestamp()-interval '30 minutes')then perform public.activity_add(recipient,new.user_id,'online',gen_random_uuid()::text);end if;return new;
+ insert into public.activity_online_cooldowns values(recipient,new.user_id,clock_timestamp())on conflict(recipient_id,actor_id)do update set last_at=excluded.last_at where activity_online_cooldowns.last_at<=clock_timestamp()-interval '30 minutes' returning true into eligible;
+ if eligible then perform public.activity_add(recipient,new.user_id,'online',gen_random_uuid()::text);end if;return new;
 end$$;
 create trigger activity_online after insert on public.chat_presence_sessions for each row execute function public.activity_presence();
 create function public.activity_list()returns jsonb language plpgsql security definer set search_path=public as $$
@@ -94,6 +98,7 @@ grant execute on function public.activity_enabled(uuid,text,text)to service_role
 create function public.activity_generate_reminders(p_at timestamptz default now())returns integer language plpgsql security definer set search_path=public as $$
 declare r record;n integer:=0;local_clock timestamp:=p_at at time zone 'Asia/Kolkata';begin
  delete from public.activity_notices where created_at<clock_timestamp()-interval '30 days';
+ delete from public.activity_online_cooldowns where last_at<clock_timestamp()-interval '1 day';
  for r in select p.id,e.event from public.profiles p cross join(values('open',time '06:00'),('writing',time '21:00'),('lock',time '21:45'),('published',time '22:00'),('ask',time '23:00'))e(event,at)
  where local_clock::time>=e.at and local_clock::time<e.at+interval '10 minutes'and public.activity_enabled(p.id,'reminder',e.event)
  and(e.event<>'ask'or not exists(select from public.chat_question_days q where q.sender_id=p.id and q.day=local_clock::date))loop
