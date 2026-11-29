@@ -1027,6 +1027,9 @@ export function Settings() {
 // ---------- Notification preferences ----------
 
 const NOTIFS: { key: string; label: string; hint: string }[] = [
+    {key:'onlineActivity',label:'Friend comes online',hint:'Off by default. Best-effort foreground app presence, not a guaranteed connection. At most once per 30 minutes.'},
+    {key:'instantActivity',label:'Instant reactions',hint:'Off by default. Open your own saved Instants gallery, never reopen a one-view delivery.'},
+    {key:'storyActivity',label:'Story reactions',hint:'Off by default. Stories still expire or may be deleted.'},
     { key: 'open', label: 'Writing window opens', hint: 'A gentle nudge at 6:00 AM when today\u2019s page opens' },
     { key: 'ask', label: 'Daily /ask reminder', hint: '11 PM IST, only if your daily Yes/No question is unused. Best-effort delivery.' },
     { key: 'writing', label: 'Daily writing reminder', hint: 'A nudge at 9:00 PM to write today\u2019s page before the evening gets away' },
@@ -1054,7 +1057,7 @@ export function Notifications() {
                     ))}
                 </section>
                 {store.notifMessage && <p className="dd-card-note" role="status">{store.notifMessage}</p>}
-                <p className="dd-card-note"><Users size={14} /> Reminder choices save to your account. Enable each device separately above. Reaction alerts are not available yet.</p>
+                <p className="dd-card-note"><Users size={14} /> Reminder choices save to your account. Enable each device separately above. Online, Instant and story alerts start off until enabled. The activity inbox works without enabling OS alerts; background delivery needs device permission.</p>
             </div>
         </main>
     );

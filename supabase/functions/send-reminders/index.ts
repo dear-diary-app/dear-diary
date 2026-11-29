@@ -15,6 +15,7 @@ Deno.serve(async req=>{
  if(!secret||req.headers.get('x-diary-cron')!==secret)return json({error:'unauthorized'},401);
  const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
  webpush.setVapidDetails('https://dear-diary-app.github.io',Deno.env.get('VAPID_PUBLIC_KEY')!,Deno.env.get('VAPID_PRIVATE_KEY')!);
+ const{error:activityError}=await db.rpc('activity_generate_reminders');if(activityError)console.error('Activity inbox reminder generation failed');
  const {data:rows,error}=await db.rpc('claim_diary_reminders');
  if(error)return json({error:'claim_failed'},500);
  let sent=0,failed=0,expired=0;
@@ -39,5 +40,5 @@ Deno.serve(async req=>{
  const {data:nativeRows,error:nativeError}=await db.rpc('claim_android_reminders');
  if(!nativeError)for(const row of nativeRows||[]){const result=await sendAndroid(db,row.user_id,row.event,row.token);nativeSent+=result.sent;nativeFailed+=result.failed;if(result.failed)await db.from('android_push_deliveries').delete().eq('token',row.token).eq('event',row.event).eq('day',row.day);}
  }
- return json({sent,failed,expired,nativeSent,nativeFailed});
+ return json({sent,failed,expired,nativeSent,nativeFailed,activityInbox:!activityError});
 });

@@ -10,8 +10,11 @@ final class NotificationCopy{
  case "published":return "It is 10 PM IST. Writing is closed and nightly reading time has begun.";
  case "chat":return "You have a new chat message. Open Dear Diary to read it.";
  case "scheduled_sent":return "Your scheduled message was sent.";
+ case "activity":return "You have new activity. Open Dear Diary to see it.";
  case "feed":return "There is new activity on a feed post.";
  default:return "Open Dear Diary to check your notifications.";}}
+ static String safeRoute(String route){return "/chat".equals(route)||"/inbox".equals(route)||(route!=null&&route.matches("/inbox\\?notice=[0-9a-fA-F-]{36}"))?route:"";}
+ static String route(String type,String id){if("activity".equals(type)&&id!=null&&id.matches("[0-9a-fA-F-]{36}"))return "/inbox?notice="+id;if("feed".equals(type)||"activity".equals(type)||java.util.Arrays.asList("open","writing","lock","published").contains(type))return "/inbox";return chat(type)?"/chat":"/inbox";}
  static boolean chat(String type){return "chat".equals(type)||"friend_free".equals(type)||"scheduled_sent".equals(type)||"ask".equals(type);}
- static int id(String type){return 1700+java.util.Arrays.asList("chat","friend_free","scheduled_sent","feed","open","writing","lock","published","ask").indexOf(type);}
+ static int id(String type){return 1700+java.util.Arrays.asList("chat","friend_free","scheduled_sent","feed","open","writing","lock","published","ask","activity").indexOf(type);}
 }

@@ -1,40 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from './store';
-import { TopBar } from './ui';
-import { Bell, Clock } from './icons';
-
-interface Notice { id: string; account_id: string; title: string; body: string; received_at: number; type: string }
-const labels: Record<string,string> = {friend_free:'Friend is free',scheduled_sent:'Scheduled message',open:'New page',writing:'Writing reminder',lock:'Before lock',published:'Reading time',reminder:'Reminder'};
-function readNotices(account: string): Promise<Notice[]> {
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open('dear-diary-inbox',1);
-  request.onupgradeneeded=()=>{const store=request.result.createObjectStore('notifications',{keyPath:'id'});store.createIndex('account','account_id');};
-  request.onerror=()=>reject(request.error);
-  request.onsuccess=()=>{
-   const db=request.result;const transaction=db.transaction('notifications','readonly');
-   const read=transaction.objectStore('notifications').index('account').getAll(account);
-   read.onsuccess=()=>resolve((read.result as Notice[]).sort((a,b)=>b.received_at-a.received_at));
-   read.onerror=()=>reject(read.error);transaction.oncomplete=()=>db.close();transaction.onabort=()=>{db.close();reject(transaction.error);};
-  };
- });
-}
-export function NotificationInbox(){
- const {session}=useAuth();const account=session!.user.id;
- const [state,setState]=useState<{account:string;rows:Notice[];loading:boolean;error:boolean}>({account,rows:[],loading:true,error:false});
- const [retry,setRetry]=useState(0);
- useEffect(()=>{
-  let active=true;
-  const refresh=()=>{void readNotices(account).then(rows=>{if(active)setState({account,rows,loading:false,error:false});}).catch(()=>{if(active)setState({account,rows:[],loading:false,error:true});});};
-  refresh();const message=(event:MessageEvent)=>{if(event.data?.type==='diary-inbox-updated'&&event.data?.account_id===account)refresh();};
-  const visible=()=>{if(document.visibilityState==='visible')refresh();};
-  navigator.serviceWorker?.addEventListener('message',message);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',visible);
-  return()=>{active=false;navigator.serviceWorker?.removeEventListener('message',message);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',visible);};
- },[account,retry]);
- const current=state.account===account?state:{rows:[],loading:true,error:false};
- return <main className="dd-shell dd-shell-narrow"><TopBar back="/" backLabel="Back to the books" />
- <div className="dd-anim dd-inbox"><div className="dd-inbox-heading"><div><h1 className="dd-title">Your notifications</h1><p className="dd-sub">Little nudges, kept in one place</p></div></div>
- {current.loading?<section className="dd-card" role="status">Opening your notifications...</section>:current.error?<section className="dd-card" role="alert"><h2 className="dd-card-title">History could not open</h2><p className="dd-card-sub">Your browser may be blocking local storage. Your diary is unaffected.</p><button className="dd-btn dd-btn-ghost" onClick={()=>setRetry(x=>x+1)}>Retry</button></section>:current.rows.length===0?<section className="dd-card dd-inbox-empty"><div className="dd-inbox-orbit" aria-hidden="true"><Bell size={36}/><span/><span/></div><h2>No notifications yet</h2><p>When a reminder reaches this device, it will find a home here.</p><Link className="dd-btn dd-btn-primary" to="/notifications">Manage reminders</Link></section>:<ol className="dd-inbox-list" aria-label="Received notifications">{current.rows.map(row=><li className="dd-card dd-inbox-item" key={row.id}><div className="dd-inbox-icon" aria-hidden="true"><Bell size={21}/></div><div className="dd-inbox-copy"><span className="dd-inbox-type">{labels[row.type]||labels.reminder}</span><h2>{row.title}</h2><p>{row.body}</p><time dateTime={new Date(row.received_at).toISOString()}><Clock size={12}/>{new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(row.received_at)} IST</time></div></li>)}</ol>}
- <p className="dd-card-note dd-inbox-note">Only reminders received for your account on this device appear here. History starts with this update and keeps the latest 200 reminders. Clearing browser or app data removes it. No diary text is stored here.</p>
- </div></main>;
+import React,{useEffect,useState}from'react';import{Link,useLocation,useNavigate}from'react-router-dom';import{useAuth}from'./store';import{personById,otherId}from'./model';import{TopBar}from'./ui';import{Bell,Heart,Users,Clock}from'./icons';import{supabase}from'./lib/supabase';import{activityCopy,useActivity,validActivityRoute,type Activity}from'./activity';import{usePageLocked}from'./DesktopIdleLock';import{friendModeOn}from'./friendPrivacy';import'./ActivityInbox.css';
+export function NotificationInbox(){const{rows,loading,error,refresh}=useActivity(),auth=useAuth(),locked=usePageLocked(),name=personById(otherId(auth.me!)).name,[note,setNote]=useState(''),[busy,setBusy]=useState(false),nav=useNavigate(),loc=useLocation();
+ const open=async(id:string)=>{if(busy||locked||friendModeOn()||document.hidden)return;setBusy(true);setNote('');try{const r=await supabase.rpc('activity_open',{p_id:id});if(r.error)throw Error();window.dispatchEvent(new Event('dd-activity-changed'));if(friendModeOn()||document.hidden)return;if(validActivityRoute(r.data))nav(r.data);else{setNote('This item has expired, was deleted, or is no longer shared with you.');refresh();}}catch{setNote('Could not open this notification. Try again.');}finally{setBusy(false);}};
+ useEffect(()=>{const id=new URLSearchParams(loc.search).get('notice');if(id&&/^[0-9a-f-]{36}$/i.test(id))void open(id);},[loc.search,locked,auth.session?.user.id]);
+ const mark=async()=>{setBusy(true);try{const r=await supabase.rpc('activity_read',{p_id:null});if(r.error)throw Error();window.dispatchEvent(new Event('dd-activity-changed'));refresh();}catch{setNote('Read status could not save. Try again.');}finally{setBusy(false);}};
+ const group=(n:Activity)=>new Date(n.created_at).toDateString()===new Date().toDateString()?'Today':'Earlier';
+ return <main className="dd-shell dd-shell-narrow dd-activity-page"><TopBar back="/" backLabel="Back to Home"/><header className="dd-activity-heading"><div><h1>Your notifications</h1><p>A little closer, even between moments.</p></div><Bell size={27}/></header><div className="dd-activity-tools"><span>{rows.filter(n=>!n.read_at).length} unread</span><button className="dd-btn dd-btn-ghost" disabled={busy||loading||error} onClick={()=>void mark()}>Mark all read</button></div>{note&&<p className="dd-activity-note" role="status">{note}</p>}{loading?<p role="status">Opening your notifications...</p>:error?<section className="dd-card" role="alert"><h2>Notifications could not load</h2><p>Your read status is unchanged.</p><button className="dd-btn" onClick={refresh}>Retry</button></section>:!rows.length?<section className="dd-activity-empty"><Bell size={35}/><h2>All quiet for now</h2><p>New activity will appear here after this update. Choose which alerts you want in preferences.</p><Link to="/notifications">Notification preferences</Link></section>:<ol className="dd-activity-list">{rows.map((n,i)=><React.Fragment key={n.id}>{(i===0||group(n)!==group(rows[i-1]))&&<li className="dd-activity-group">{group(n)}</li>}<li><button className={'dd-activity-row'+(!n.read_at?' unread':'')} disabled={busy} onClick={()=>void open(n.id)}><span className={'dd-activity-icon is-'+n.kind}>{n.kind==='online'?<Users size={21}/>:n.kind==='reminder'?<Clock size={21}/>:<Heart size={21}/>}</span><span className="dd-activity-copy"><strong>{activityCopy(n,name)}</strong><small>{n.kind==='instant'?'Open your saved Instants gallery':n.kind==='story'?'View your story if it is still available':n.kind==='feed'?'Open post':n.kind==='online'?'Open chat':'Open Dear Diary'}</small><time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</time></span>{!n.read_at&&<i className="dd-activity-unread" aria-label="Unread"/>}<span aria-hidden="true">›</span></button></li></React.Fragment>)}</ol>}<footer className="dd-activity-footer"><Link to="/notifications">Preferences</Link><Link to="/inbox/earlier">Earlier device reminders</Link><p>Newest 200 events, up to 30 days. Read state is shared across your devices. Source photos/posts keep their own access and expiry. Online status and background alerts are best-effort.</p></footer></main>;
 }

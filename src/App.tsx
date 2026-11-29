@@ -21,6 +21,7 @@ import { BottomNav } from './BottomNav';
 import { ThemeFrame } from './Themes';
 import { PageSlide } from './PageSlide';
 import { TabSwipe } from './TabSwipe';
+import{LegacyReminderHistory}from'./LegacyReminderHistory';
 import { NotificationInbox } from './NotificationInbox';
 import { ResumePlace } from './Resume';
 import { finishLaunch } from './launch';
@@ -69,7 +70,7 @@ function PublishedRoute() {
 function ChatRoute() {
     const auth = useAuth();
     const loc=useLocation();
-    if(loc.pathname==='/chat'&&!loc.search)return <ChatInbox/>;
+    if(loc.pathname==='/chat'&&(!loc.search||new URLSearchParams(loc.search).get('instants')==='gallery'))return <ChatInbox/>;
     return <ChatView partner={personById(otherId(auth.me!))} />;
 }
 function PinRoute() {
@@ -142,6 +143,7 @@ function SignedShell({live}:{live:boolean}){const auth=useAuth(),friend=useFrien
                     <Route path="/settings/password" element={<ChangePassword />} />
                     <Route path="/settings/pin" element={<ChangePin />} />
                     <Route path="/notifications" element={<Notifications />} />
+                    <Route path="/inbox/earlier" element={<LegacyReminderHistory/>} />
                     <Route path="/inbox" element={<NotificationInbox />} />
                     <Route path="*" element={<Home />} />
                 </Routes>}</PageSlide>

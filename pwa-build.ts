@@ -84,6 +84,10 @@ self.addEventListener('push', event => {
  const tag=typeof data.tag==='string'?data.tag.slice(0,150):'diary-reminder';
  event.waitUntil((async()=>{
   if(await friendPrivacyOn())return;
+  if(data.type==='activity'&&typeof data.account_id==='string'&&/^[0-9a-f-]{36}$/i.test(data.account_id)&&typeof data.activity_id==='string'&&/^[0-9a-f-]{36}$/i.test(data.activity_id)){
+   for(const client of await clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'diary-activity-updated',account_id:data.account_id});
+   await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{activity_id:data.activity_id,account_id:data.account_id},renotify:false});return;
+  }
   // Old payloads without an account remain generic OS alerts, never mixed into an inbox.
   if(data.type==='feed'&&typeof data.post_id==='string'&&/^[0-9a-f-]{36}$/i.test(data.post_id)){
    await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{feed:true,post_id:data.post_id,account_id:data.account_id},renotify:false});return;
@@ -94,23 +98,22 @@ self.addEventListener('push', event => {
    await privateNotification(who,{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{chat:true,account_id:data.account_id},actions:data.reply_action===true?[{action:'reply',title:'Open to reply'}]:[],renotify:true});
    return;
   }
-  if(typeof data.account_id==='string' && /^[0-9a-f-]{36}$/i.test(data.account_id)){
-   const type=['open','writing','lock','published','scheduled_sent','friend_free','ask'].includes(data.type)?data.type:'reminder';
-   await storeInbox({id:data.account_id+':'+tag,account_id:data.account_id,title:'Dear Diary',body,received_at:Date.now(),type}).catch(()=>{});
-   for(const client of await clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'diary-inbox-updated',account_id:data.account_id});
-  }
-  await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{url:BASE+'#/inbox'},renotify:false});
+  // Reminders now have server inbox events. Preserve the old local history without adding duplicates.
+  await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{url:BASE+'#/inbox',account_id:data.account_id},renotify:false});
  })());
 });
 self.addEventListener('notificationclick', event => {
  event.notification.close();
  event.waitUntil((async()=>{
   if(await friendPrivacyOn()){const windows=await clients.matchAll({type:'window',includeUncontrolled:true});const app=windows.find(c=>new URL(c.url).pathname.startsWith(BASE));return app?app.focus():clients.openWindow(BASE);}
+  const activity=typeof event.notification.data?.activity_id==='string'&&/^[0-9a-f-]{36}$/i.test(event.notification.data.activity_id);
   const feed=event.notification.data?.feed===true&&/^[0-9a-f-]{36}$/i.test(event.notification.data?.post_id);
   const chat=Boolean(event.notification.data&&event.notification.data.chat);
   const reply=chat&&event.action==='reply';
-  const url=feed?BASE+'#/?post='+event.notification.data.post_id:BASE+(chat?(reply?'#/chat?compose=1':'#/chat'):'#/inbox');const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
+  const url=activity?BASE+'#/inbox?notice='+event.notification.data.activity_id:feed?BASE+'#/?post='+event.notification.data.post_id:BASE+(chat?(reply?'#/chat?compose=1':'#/chat'):'#/inbox');const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
   const app=windows.find(client=>new URL(client.url).pathname.startsWith(BASE));
+  if(app&&activity)app.postMessage({type:'diary-open-activity',activity_id:event.notification.data.activity_id,account_id:event.notification.data.account_id});
+  if(app&&!feed&&!chat&&!activity)app.postMessage({type:'diary-open-inbox',account_id:event.notification.data.account_id});
   if(app&&feed)app.postMessage({type:'diary-open-feed',post_id:event.notification.data.post_id,account_id:event.notification.data.account_id});
   if(app&&chat)app.postMessage({type:'diary-open-chat',compose:reply,account_id:event.notification.data.account_id});
   // Do not navigate an open editor away from an unsaved diary page.
