@@ -1,3 +1,4 @@
+import './DiaryHub.css';
 import{ReelsNavPreference}from'./ReelsNavPreference';
 import{ReelQuickShare}from'./ReelQuickShare';
 import{friendModeOn}from'./friendPrivacy';
@@ -371,9 +372,14 @@ export function Hub({ person }: { person: PersonId }) {
     const unread = theirEntry && theirEntry.status === 'published' && !store.readSet[`${other.id}|${latest}|${p.id}`];
 
     return (
-        <main className="dd-shell dd-shell-narrow">
+        <main className="dd-shell dd-shell-narrow dd-diary-hub">
             <TopBar alert={Boolean(store.unreadLatest(p.id, now))} />
             <div className="dd-anim" key={`hub-${person}`}>
+                <section className="dd-diary-hero" aria-label="Your diary today">
+                    <div className="dd-diary-hero-top"><span>YOUR PRIVATE PAGES</span><span><BookOpen size={15}/> Just for two</span></div>
+                    <div className="dd-diary-hero-identity"><Avatar person={p} size="lg"/><div><h1>{p.name}&rsquo;s Diary</h1><p>{fmtDateLong(today)}</p></div></div>
+                    <div className="dd-diary-hero-clock"><span className="dd-diary-phase">{sched.phase==='writing'?<PenLine size={14}/>:<Moon size={14}/>} {sched.label}</span><div><strong>{fmtCountdown(sched.countdownMs)}</strong><span>until {sched.next}</span></div></div>
+                </section>
                 <div className="dd-hub-head">
                     <Avatar person={p} size="lg" />
                     <div>
@@ -389,7 +395,7 @@ export function Hub({ person }: { person: PersonId }) {
                     <Chip icon={<Clock size={14} />}>{fmtCountdown(sched.countdownMs)} until {sched.next}</Chip>
                 </div>
 
-                <nav className="dd-menu" aria-label="Diary sections">
+                <p className="dd-diary-section-label">A LITTLE SPACE FOR YOU</p><nav className="dd-menu" aria-label="Diary sections">
                     <Link className="dd-menu-card" to={sched.phase === 'writing' ? `/write/${p.id}` : `/published/${p.id}`}>
                         <span className="dd-menu-icon dd-hue-pink-bg"><PenLine /></span>
                         <span className="dd-menu-text">
