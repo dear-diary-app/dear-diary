@@ -1,3 +1,4 @@
+import{ReelsNavPreference}from'./ReelsNavPreference';
 import{ReelQuickShare}from'./ReelQuickShare';
 import{friendModeOn}from'./friendPrivacy';
 import{FriendModeSettings}from'./FriendMode';
@@ -942,6 +943,7 @@ export function Settings() {
 
                 <FriendModeSettings />
                 <DiaryInstall />
+                <ReelsNavPreference />
                 <ReelQuickShare />
 
                 <Link className="dd-menu-card" to="/settings/how-to-use">

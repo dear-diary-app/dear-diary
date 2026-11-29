@@ -1,4 +1,5 @@
 import React from 'react';
+import{useReelsNavVisible}from'./ReelsNavPreference';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from './store';
 import { BookOpen, CalendarDays, UserRound, HomeIcon, MessageCircle, ReelsIcon, Users } from './icons';
@@ -8,6 +9,7 @@ import{openInstagramFromTab}from'./instagramNative';
 
 export function BottomNav() {
     const { me } = useAuth();
+    const {visible:showReels}=useReelsNavVisible();
     const locked=usePageLocked();
     const { unread } = useChat();
     const { pathname,search } = useLocation();
@@ -28,8 +30,8 @@ export function BottomNav() {
         { id: 'room', label: 'Room', to: '/room', Icon: Users },
         { id: 'reels', label: 'Reels', to: '/instagram', Icon: ReelsIcon },
         { id: 'profile', label: 'Profile', to: '/profile', Icon: UserRound },
-    ];
-    return <><div className="dd-dock-frost" aria-hidden="true"/><nav className="dd-bottom-nav dd-bottom-nav-six" aria-label="Main navigation">
+    ].filter(tab=>showReels||tab.id!=='reels');
+    return <><div className="dd-dock-frost" aria-hidden="true"/><nav className="dd-bottom-nav dd-bottom-nav-six" style={{gridTemplateColumns:`repeat(${tabs.length}, minmax(0, 1fr))`}} aria-label="Main navigation">
         {tabs.map(({ id, label, to, Icon }) => <Link key={id} to={to}
             onClick={id==='reels'?e=>openInstagramFromTab(e,locked):undefined}
             className={`dd-bottom-tab${active === id ? ' is-current' : ''}`}
