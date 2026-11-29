@@ -1,3 +1,4 @@
+import{HomeNotificationBell}from'./HomeNotificationBell';
 import{AndroidUpdateBadge}from'./AndroidUpdate';
 import {VoiceLockContext} from './VoiceLockContext';
 import {ZoomPhoto} from './ZoomPhoto';
@@ -64,10 +65,10 @@ export function TopBar({ back, backLabel, alert, social = false }: { back?: stri
             {shortcut&&<button type="button" className="dd-voice-shortcut" aria-label="Double tap to toggle voice lock" disabled={!voiceLock?.supported} onPointerDown={e=>{down.current={x:e.clientX,y:e.clientY};}} onPointerCancel={()=>{down.current=null;lastTap.current=null;}} onClick={doubleTap}/>}
             <div className="dd-topbar-side is-right">
                 {social&&<AndroidUpdateBadge/>}{social && <button type="button" className="dd-iconbtn" aria-label="Create a post" onClick={() => window.dispatchEvent(new Event("dd-create-feed-post"))}><ImagePlus size={24}/></button>}
-                <Link className="dd-iconbtn" to={options ? "/notifications" : "/inbox"} aria-label={options ? "Notification preferences" : "Notification inbox"}>
+                {social&&pathname==='/'?<HomeNotificationBell/>:<Link className="dd-iconbtn" to={options ? "/notifications" : "/inbox"} aria-label={options ? "Notification preferences" : "Notification inbox"}>
                     {social ? <Heart size={25}/> : <Bell />}
-                </Link>
-                {social ? <Link className="dd-iconbtn" to="/chat" aria-label="Messages"><MessageCircle size={25}/></Link> : <Link className="dd-iconbtn" to="/settings" aria-label="Profile and settings"><Gear /></Link>}
+                </Link>}
+                {social&&pathname==='/'?null:social ? <Link className="dd-iconbtn" to="/chat" aria-label="Messages"><MessageCircle size={25}/></Link> : <Link className="dd-iconbtn" to="/settings" aria-label="Profile and settings"><Gear /></Link>}
             </div>
         </header>
     );
