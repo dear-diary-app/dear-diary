@@ -1,2 +1,5 @@
 .dd-home-notification-bell{position:relative}.dd-home-notification-dot{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#d95768;border:2px solid var(--dd-bg-top,#f6f4ee)}.dd-home-page .dd-feed-heading.dd-feed-heading-minimal{justify-content:flex-end;min-height:42px;margin-top:5px;margin-bottom:8px}.dd-home-page .dd-feed-heading-minimal .dd-feed-heading-actions{margin-left:auto}
 .dd-home-page .dd-feed-heading.dd-feed-heading-minimal{display:flex;grid-template-columns:none}.dd-home-page .dd-feed-heading.dd-feed-heading-minimal .dd-feed-heading-actions{margin-left:auto}
+
+.dd-home-post-square{display:none}
+@media(max-width:699px){.dd-app:not(.dd-desktop) .dd-home-post-action .dd-home-post-original{display:none}.dd-app:not(.dd-desktop) .dd-home-post-action .dd-home-post-square{display:inline-flex}.dd-app:not(.dd-desktop) .dd-home-page .dd-feed>.dd-feed-heading.dd-feed-heading-minimal{display:none}}
