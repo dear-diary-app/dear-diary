@@ -21,3 +21,5 @@
 .dd-instant-dialog.is-camera .dd-instant-camera-body{display:flex;flex-direction:column;justify-content:center;flex:1 0 auto;width:100%;margin:0 auto;padding-top:18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .dd-instant-dialog.is-camera .dd-instant-camera-body>*{flex-shrink:0}
 .dd-instant-dialog.is-camera .dd-instant-capture-hint{margin-bottom:0}
+
+.dd-instant-fly{position:fixed;z-index:30;object-fit:cover;border-radius:24%;pointer-events:none;transform-origin:center;animation:dd-instant-fly .72s cubic-bezier(.3,.05,.45,1) both}@keyframes dd-instant-fly{0%{transform:translate(0,0) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(var(--fly-x),var(--fly-y)) scale(var(--fly-scale));opacity:0}}.dd-instant-retry{display:block;margin:10px auto}.dd-instant-camera-actions:has(+.dd-instant-capture-hint){gap:38px}@media(prefers-reduced-motion:reduce){.dd-instant-fly{animation:none;display:none}}
