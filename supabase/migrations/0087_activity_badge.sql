@@ -4,3 +4,6 @@ create function public.activity_badge_snapshot(p_uid uuid) returns jsonb languag
 $$;
 revoke all on function public.activity_badge_snapshot(uuid) from public,anon,authenticated;
 grant execute on function public.activity_badge_snapshot(uuid) to service_role;
+create function public.activity_badge_self() returns jsonb language plpgsql security definer set search_path=public as $$begin if auth.uid() is null then raise insufficient_privilege;end if;return public.activity_badge_snapshot(auth.uid());end$$;
+revoke all on function public.activity_badge_self() from public,anon;
+grant execute on function public.activity_badge_self() to authenticated;
