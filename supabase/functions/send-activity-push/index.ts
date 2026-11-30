@@ -1,4 +1,4 @@
-import{createClient}from'npm:@supabase/supabase-js@2';import webpush from'npm:web-push@3.6.7';import{sendAndroid}from'../_shared/android-push.ts';
+import{createClient}from'npm:@supabase/supabase-js@2';import webpush from'npm:web-push@3.6.7';import { sendAndroid } from '../_shared/android-push.ts';
 const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
 Deno.serve(async req=>{if(req.method!=='POST')return json({},405);const secret=Deno.env.get('DIARY_PUSH_CRON');if(!secret||req.headers.get('x-diary-cron')!==secret)return json({},401);let id='';try{id=(await req.json()).id;}catch{}if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return json({},400);
  const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);const{data,error}=await db.rpc('activity_claim_push',{p_id:id});if(error)return json({error:'claim_failed'},500);const n=data?.[0];if(!n)return json({sent:0});
