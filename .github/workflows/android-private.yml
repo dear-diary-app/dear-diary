@@ -30,6 +30,7 @@ jobs:
           mv "$RUNNER_TEMP/android-unpack/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > "$RUNNER_TEMP/licenses.log" || test "${PIPESTATUS[1]}" = 0
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 
+          sudo mkdir -p /downloads/anime-shelf-preview && sudo chmod -R 777 /downloads
           gradle -p android-private --no-daemon testDebugUnitTest assembleRelease
       - name: Sign and verify
         env:
