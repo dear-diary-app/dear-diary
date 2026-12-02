@@ -20,18 +20,11 @@ function ReplyBox({messageId,onSent}:{messageId:string;onSent:()=>void}){
  </form>;
 }
 
-export function CapsuleReader(){
- const auth=useAuth(),locked=friendModeOn();
- const[delivered,setDelivered]=useState<string|null|undefined>(undefined),[rows,setRows]=useState<CapsuleMessage[]>([]),[replies,setReplies]=useState<CapsuleReply[]>([]),[error,setError]=useState(false),[ready,setReady]=useState(false);
- const loadReplies=async()=>{try{setReplies(await capsuleReplies());}catch{}};
- useEffect(()=>{let alive=true;(async()=>{try{const at=await capsuleDelivered();if(!alive)return;setDelivered(at);if(at){setRows(await capsuleRead());await loadReplies();}}catch{if(alive)setError(true);}})();return()=>{alive=false;};},[]);
- if(locked)return <Navigate to="/" replace/>;
- const from=auth.me?personById(otherId(auth.me)).name:'';
- if(delivered===undefined)return <main className="dd-capsule-reader"><p role="status" className="dd-capsule-reader-status">Opening...</p></main>;
- if(error)return <main className="dd-capsule-reader"><p role="alert" className="dd-capsule-reader-status">This could not load. Nothing was changed.</p></main>;
- if(!delivered)return <main className="dd-capsule-reader"><p className="dd-capsule-reader-status">Nothing here yet.</p></main>;
- if(!ready)return <main className="dd-capsule-reader dd-capsule-intro" aria-label="Before you read"><section className="dd-capsule-intro-card"><h1>{from} left something for you.</h1><p>Find a quiet place, be alone, and read each message slowly.</p><button type="button" className="dd-btn dd-btn-primary" onClick={()=>setReady(true)}>I'm ready</button></section></main>;
- return <main className="dd-capsule-reader" aria-label="Time capsule message">
+export function CapsuleView({from,delivered,rows,replies,preview,onReplySent,onClose}:{from:string;delivered:string;rows:CapsuleMessage[];replies:CapsuleReply[];preview?:boolean;onReplySent?:()=>void;onClose?:()=>void}){
+ const[ready,setReady]=useState(false);
+ const bar=preview?<div className="dd-capsule-preview-bar" role="status"><span>Preview only. This is exactly what they will see. Nothing here is sent.</span>{onClose&&<button type="button" className="dd-btn dd-btn-ghost" onClick={onClose}>Close preview</button>}</div>:null;
+ if(!ready)return <main className="dd-capsule-reader dd-capsule-intro" aria-label="Before you read">{bar}<section className="dd-capsule-intro-card"><h1>{from} left something for you.</h1><p>Find a quiet place, be alone, and read each message slowly.</p><button type="button" className="dd-btn dd-btn-primary" onClick={()=>setReady(true)}>I'm ready</button></section></main>;
+ return <main className="dd-capsule-reader" aria-label="Time capsule message">{bar}
   <header className="dd-capsule-reader-head"><small>A time capsule reached you</small><h1>From {from}, with love</h1><time dateTime={delivered}>Arrived {when(delivered)}</time></header>
   {rows.map(m=><article key={m.id} className="dd-capsule-letter">
    {m.body&&m.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para.split('\n').map((line,j)=><React.Fragment key={j}>{j>0&&<br/>}{line}</React.Fragment>)}</p>)}
@@ -41,9 +34,22 @@ export function CapsuleReader(){
    <section className="dd-capsule-replies" aria-label="Your replies">
     {replies.filter(r=>r.message_id===m.id).map((r,i)=><p key={i} className="dd-capsule-reply"><span>{r.body}</span><small>You · {when(r.created_at)}</small></p>)}
     <p className="dd-capsule-reply-note">Replies stay here, only for you. He will not read them.</p>
-    <ReplyBox messageId={m.id} onSent={()=>void loadReplies()}/>
+    {preview?<p className="dd-capsule-reply-note">In the real reader there is a box here for them to write a reply.</p>:<ReplyBox messageId={m.id} onSent={()=>onReplySent?.()}/>}
    </section>
   </article>)}
   {!rows.length&&<p className="dd-capsule-reader-status">Nothing here yet.</p>}
  </main>;
+}
+
+export function CapsuleReader(){
+ const auth=useAuth(),locked=friendModeOn();
+ const[delivered,setDelivered]=useState<string|null|undefined>(undefined),[rows,setRows]=useState<CapsuleMessage[]>([]),[replies,setReplies]=useState<CapsuleReply[]>([]),[error,setError]=useState(false);
+ const loadReplies=async()=>{try{setReplies(await capsuleReplies());}catch{}};
+ useEffect(()=>{let alive=true;(async()=>{try{const at=await capsuleDelivered();if(!alive)return;setDelivered(at);if(at){setRows(await capsuleRead());await loadReplies();}}catch{if(alive)setError(true);}})();return()=>{alive=false;};},[]);
+ if(locked)return <Navigate to="/" replace/>;
+ const from=auth.me?personById(otherId(auth.me)).name:'';
+ if(delivered===undefined)return <main className="dd-capsule-reader"><p role="status" className="dd-capsule-reader-status">Opening...</p></main>;
+ if(error)return <main className="dd-capsule-reader"><p role="alert" className="dd-capsule-reader-status">This could not load. Nothing was changed.</p></main>;
+ if(!delivered)return <main className="dd-capsule-reader"><p className="dd-capsule-reader-status">Nothing here yet.</p></main>;
+ return <CapsuleView from={from} delivered={delivered} rows={rows} replies={replies} onReplySent={()=>void loadReplies()}/>;
 }
