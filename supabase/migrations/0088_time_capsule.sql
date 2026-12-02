@@ -110,7 +110,7 @@ declare uid uuid:=auth.uid();author uuid;
 begin if uid is null then raise insufficient_privilege;end if;
  author:=public.friend_id(uid);
  if author is null or not exists(select from public.capsule_state where user_id=author and delivered_at is not null)then return '[]'::jsonb;end if;
- return coalesce((select jsonb_agg(to_jsonb(x)order by x.position,x.created_at)from(select id,body,images,song,updated_at from public.capsule_messages where user_id=author)x),'[]'::jsonb);
+ return coalesce((select jsonb_agg(to_jsonb(x)order by x.position,x.created_at)from(select id,body,images,song,position,created_at,updated_at from public.capsule_messages where user_id=author)x),'[]'::jsonb);
 end$$;
 
 create function public.capsule_reply(p_message_id uuid,p_body text)returns uuid language plpgsql security definer set search_path=public as $$
