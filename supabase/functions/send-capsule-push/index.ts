@@ -1,4 +1,4 @@
-import{createClient}from'npm:@supabase/supabase-js@2';import webpush from'npm:web-push@3.6.7';import{sendAndroid}from'../_shared/android-push.ts';
+import{createClient}from'npm:@supabase/supabase-js@2';import webpush from'npm:web-push@3.6.7';import { sendAndroid } from '../_shared/android-push.ts';
 const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
 const uuid=(s:unknown):s is string=>typeof s==='string'&&/^[0-9a-f-]{36}$/i.test(s);
 Deno.serve(async req=>{if(req.method!=='POST')return json({},405);const secret=Deno.env.get('DIARY_PUSH_CRON');if(!secret||req.headers.get('x-diary-cron')!==secret)return json({},401);
