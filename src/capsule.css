@@ -9,7 +9,7 @@
 .dd-capsule-arm input{width:18px;height:18px}
 .dd-capsule-messages-title{margin:22px 4px 10px}
 .dd-capsule-message{display:grid;gap:12px}
-.dd-capsule-text{width:100%;min-height:140px;resize:vertical;padding:12px;border-radius:14px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;line-height:1.55}
+.dd-capsule-text{box-sizing:border-box;width:100%;min-height:140px;resize:vertical;padding:12px;border-radius:14px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;line-height:1.55}
 .dd-capsule-photos{display:flex;gap:10px;flex-wrap:wrap}
 .dd-capsule-photo{position:relative;display:inline-block}
 .dd-capsule-photo-remove{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:none;background:var(--dd-accent,#8a5a6b);color:#fff;font-size:15px;line-height:1;cursor:pointer}
@@ -40,7 +40,7 @@
 .dd-capsule-reply small{display:block;margin-top:4px;opacity:.6;font-size:12px}
 .dd-capsule-reply-note{margin:0;font-size:12.5px;opacity:.7}
 .dd-capsule-replybox{display:grid;gap:8px}
-.dd-capsule-replybox textarea{width:100%;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;font-size:15px;line-height:1.5}
+.dd-capsule-replybox textarea{box-sizing:border-box;width:100%;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;font-size:15px;line-height:1.5}
 .dd-capsule-replybox button{justify-self:end}
 
 /* Her reopen card in the Messages inbox. */
@@ -55,3 +55,11 @@
 .dd-app[data-theme="midnight"] .dd-capsule-reply{background:var(--dd-dark-raised)}
 .dd-app[data-theme="midnight"] .dd-capsule-reader{background:linear-gradient(180deg,#1b161c,#211b22);color:#f0e3e6}
 .dd-app[data-theme="midnight"] .dd-capsule-replies{border-top-color:var(--dd-dark-line)}
+
+/* Reader intro gate and composer autosave indicator. */
+.dd-capsule-intro{display:grid;place-items:center}
+.dd-capsule-intro-card{text-align:center;display:grid;gap:22px;padding:0 6px}
+.dd-capsule-intro-card h1{font-size:30px;line-height:1.3;margin:0}
+.dd-capsule-intro-card p{font-size:19px;line-height:1.65;margin:0;opacity:.85}
+.dd-capsule-intro-card .dd-btn{justify-self:center;min-width:180px}
+.dd-capsule-saved{font-size:13px;opacity:.75;min-height:1em}

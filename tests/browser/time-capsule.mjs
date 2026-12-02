@@ -60,8 +60,10 @@ async function openApp(p,uid){
  await p.getByText('Add at least one message. An empty time capsule sends nothing.',{exact:true}).waitFor();
  await p.getByRole('button',{name:'+ Add another message',exact:true}).click();
  await p.getByLabel('Message text',{exact:true}).fill('My love,\n\nIf you are reading this, I have been away a long time. I wrote this so you would hear it from me.\n\nYou were the best part of every ordinary day.');
- await p.getByRole('button',{name:'Save message',exact:true}).click();
- for(let i=0;i<60&&calls.saveMsg.length<1;i++)await p.waitForTimeout(50);
+ assert.equal(await p.getByRole('button',{name:'Save message',exact:true}).count(),0,'no manual save button');
+ assert.equal(calls.saveMsg.length,0,'no save before debounce');
+ for(let i=0;i<100&&calls.saveMsg.length<1;i++)await p.waitForTimeout(50);
+ await p.getByText('Saved',{exact:true}).waitFor();
  assert.equal(calls.saveMsg.length,1,'message saved through the RPC');
  assert.ok(calls.saveMsg[0].p_body.includes('best part of every ordinary day'));
  await p.getByText('Last edited',{exact:false}).first().waitFor();
@@ -105,6 +107,11 @@ async function openApp(p,uid){
  await p.getByText('A time capsule from Joydeep',{exact:true}).waitFor();
  await p.screenshot({path:'/tmp/capsule-inbox-card-hers.png'});
  await p.getByText('A time capsule from Joydeep',{exact:true}).click();
+ await p.getByText('Joydeep left something for you.',{exact:true}).waitFor();
+ await p.getByText('Find a quiet place, be alone, and read each message slowly.',{exact:true}).waitFor();
+ assert.equal(await p.locator('.dd-capsule-letter').count(),0,'no letters before I am ready');
+ await p.screenshot({path:'/tmp/capsule-intro-hers.png'});
+ await p.getByRole('button',{name:"I'm ready",exact:true}).click();
  await p.getByText('From Joydeep, with love',{exact:true}).waitFor();
  await p.getByText('You were the best part of every ordinary day.',{exact:true}).waitFor();
  assert.equal(await p.locator('.dd-capsule-letter').count(),2,'both letters render together');

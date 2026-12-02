@@ -22,7 +22,7 @@ function ReplyBox({messageId,onSent}:{messageId:string;onSent:()=>void}){
 
 export function CapsuleReader(){
  const auth=useAuth(),locked=friendModeOn();
- const[delivered,setDelivered]=useState<string|null|undefined>(undefined),[rows,setRows]=useState<CapsuleMessage[]>([]),[replies,setReplies]=useState<CapsuleReply[]>([]),[error,setError]=useState(false);
+ const[delivered,setDelivered]=useState<string|null|undefined>(undefined),[rows,setRows]=useState<CapsuleMessage[]>([]),[replies,setReplies]=useState<CapsuleReply[]>([]),[error,setError]=useState(false),[ready,setReady]=useState(false);
  const loadReplies=async()=>{try{setReplies(await capsuleReplies());}catch{}};
  useEffect(()=>{let alive=true;(async()=>{try{const at=await capsuleDelivered();if(!alive)return;setDelivered(at);if(at){setRows(await capsuleRead());await loadReplies();}}catch{if(alive)setError(true);}})();return()=>{alive=false;};},[]);
  if(locked)return <Navigate to="/" replace/>;
@@ -30,6 +30,7 @@ export function CapsuleReader(){
  if(delivered===undefined)return <main className="dd-capsule-reader"><p role="status" className="dd-capsule-reader-status">Opening...</p></main>;
  if(error)return <main className="dd-capsule-reader"><p role="alert" className="dd-capsule-reader-status">This could not load. Nothing was changed.</p></main>;
  if(!delivered)return <main className="dd-capsule-reader"><p className="dd-capsule-reader-status">Nothing here yet.</p></main>;
+ if(!ready)return <main className="dd-capsule-reader dd-capsule-intro" aria-label="Before you read"><section className="dd-capsule-intro-card"><h1>{from} left something for you.</h1><p>Find a quiet place, be alone, and read each message slowly.</p><button type="button" className="dd-btn dd-btn-primary" onClick={()=>setReady(true)}>I'm ready</button></section></main>;
  return <main className="dd-capsule-reader" aria-label="Time capsule message">
   <header className="dd-capsule-reader-head"><small>A time capsule reached you</small><h1>From {from}, with love</h1><time dateTime={delivered}>Arrived {when(delivered)}</time></header>
   {rows.map(m=><article key={m.id} className="dd-capsule-letter">
