@@ -56,7 +56,7 @@ async function openApp(p,uid){
  await p.getByRole('button',{name:'Open',exact:true}).click();
  await p.getByText('The timer',{exact:true}).waitFor();
  await p.getByLabel('Time away before sending',{exact:true}).selectOption('3');
- await p.getByText('Arm the time capsule',{exact:true}).click();
+ await p.getByText('Turn on the time capsule',{exact:true}).click();
  await p.getByText('Add at least one message. An empty time capsule sends nothing.',{exact:true}).waitFor();
  await p.getByRole('button',{name:'+ Add another message',exact:true}).click();
  await p.getByLabel('Message text',{exact:true}).fill('My love,\n\nIf you are reading this, I have been away a long time. I wrote this so you would hear it from me.\n\nYou were the best part of every ordinary day.');
