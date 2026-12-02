@@ -76,6 +76,35 @@ async function openApp(p,uid){
  console.log('PASS his side: heartbeat, settings entry, PIN gate, composer save, timer arm');
  await p.close();}
 
+// Flush on leave: an edit made just before navigating away is still saved.
+{const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const calls=await openApp(p,JOY);
+ await p.evaluate(()=>location.hash='/settings/capsule');
+ await p.getByLabel('Diary PIN',{exact:true}).fill('1234');
+ await p.getByRole('button',{name:'Open',exact:true}).click();
+ await p.getByText('The timer',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'+ Add another message',exact:true}).click();
+ await p.getByLabel('Message text',{exact:true}).fill('Typed just before leaving.');
+ await p.evaluate(()=>location.hash='/settings');
+ for(let i=0;i<16&&calls.saveMsg.length<1;i++)await p.waitForTimeout(50);
+ assert.equal(calls.saveMsg.length,1,'pending edit flushed on leave, before the 1.2s pause');
+ assert.equal(calls.saveMsg[0].p_body,'Typed just before leaving.');
+ // Deleting a fresh draft must not resurrect it.
+ await p.evaluate(()=>location.hash='/settings/capsule');
+ await p.getByLabel('Diary PIN',{exact:true}).fill('1234');
+ await p.getByRole('button',{name:'Open',exact:true}).click();
+ await p.getByText('The timer',{exact:true}).waitFor();
+ const before=calls.saveMsg.length;
+ await p.getByRole('button',{name:'+ Add another message',exact:true}).click();
+ await p.getByLabel('Message text',{exact:true}).last().fill('Delete me right away.');
+ await p.getByRole('button',{name:'Delete',exact:true}).last().click();
+ await p.waitForTimeout(1800);
+ assert.ok(!calls.saveMsg.slice(before).some(x=>x.p_body==='Delete me right away.'),'deleted draft is not saved');
+ assert.deepEqual(errors,[]);
+ console.log('PASS flush on leave saves pending edit; deleted draft not resurrected');
+ await p.close();}
+
 // Her side before delivery: no trace anywhere.
 {const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));

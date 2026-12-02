@@ -23,6 +23,8 @@ const toDraft=(m:CapsuleMessage):Draft=>({id:m.id,body:m.body,images:m.images,so
 function MessageCard({draft,onChange,onSave,onDelete}:{draft:Draft;onChange:(d:Draft)=>void;onSave:(d:Draft)=>void;onDelete:(d:Draft)=>void}){
  const file=useRef<HTMLInputElement>(null),latest=useRef(draft),saver=useRef(onSave);latest.current=draft;saver.current=onSave;
  const hasContent=!!(draft.body.trim()||draft.images.length||draft.song);
+ const skipFlush=useRef(false);
+ useEffect(()=>{const flush=()=>{const d=latest.current;if(skipFlush.current||!d.dirty||d.busy||d.auto==='saving'||!(d.body.trim()||d.images.length||d.song))return;saver.current(d);};const hide=()=>{if(document.visibilityState==='hidden')flush();};document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',flush);return()=>{document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',flush);flush();};},[]);
  useEffect(()=>{if(!draft.dirty||draft.busy||draft.auto==='saving'||draft.auto==='error'||!hasContent)return;const t=setTimeout(()=>saver.current(latest.current),1200);return()=>clearTimeout(t);},[draft.body,draft.images,draft.song,draft.dirty,draft.busy,draft.auto,hasContent]);
  const addPhoto=async(f:File)=>{onChange({...draft,busy:true,note:''});try{const blob=await capsulePreparePhoto(f);const path=await capsuleUploadImage(draft.id,blob);onChange({...draft,busy:false,images:[...draft.images,path].slice(0,3),dirty:true,auto:'idle'});}catch(e){onChange({...draft,busy:false,note:e instanceof Error?e.message:'Photo could not be added.'});}};
  const removePhoto=async(path:string)=>{onChange({...draft,busy:true,note:''});try{await capsuleDeleteImage(path);onChange({...draft,busy:false,images:draft.images.filter(p=>p!==path),dirty:true,auto:'idle'});}catch{onChange({...draft,busy:false,note:'Photo could not be removed.'});}};
@@ -38,7 +40,7 @@ function MessageCard({draft,onChange,onSave,onDelete}:{draft:Draft;onChange:(d:D
   {draft.note&&<p className="dd-card-note" role="status">{draft.note}</p>}
   <div className="dd-capsule-message-actions">
    <span className="dd-capsule-saved" role="status" aria-live="polite">{draft.auto==='saving'?'Saving...':draft.auto==='error'?'Could not save. Keep typing to retry.':draft.dirty?(hasContent?'Saving soon...':''):draft.auto==='saved'?'Saved':''}</span>
-   <button type="button" className="dd-btn dd-btn-ghost dd-capsule-delete" disabled={draft.busy} onClick={()=>void onDelete(draft)}><Trash size={16}/> Delete</button>
+   <button type="button" className="dd-btn dd-btn-ghost dd-capsule-delete" disabled={draft.busy} onClick={()=>{skipFlush.current=true;void onDelete(draft);}}><Trash size={16}/> Delete</button>
   </div>
  </section>;
 }
