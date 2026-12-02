@@ -25,6 +25,11 @@ import{LegacyReminderHistory}from'./LegacyReminderHistory';
 import { NotificationInbox } from './NotificationInbox';
 import { ResumePlace } from './Resume';
 import { finishLaunch } from './launch';
+import { TimeCapsule } from './TimeCapsule';
+import { CapsuleReader } from './CapsuleReader';
+import { useCapsuleTouch } from './capsule';
+
+function CapsuleTouch(){useCapsuleTouch();return null;}
 
 function Guarded({ person, children }: { person: PersonId; children: React.ReactNode }) {
     const auth = useAuth();
@@ -123,6 +128,7 @@ function SignedShell({live}:{live:boolean}){const auth=useAuth(),friend=useFrien
                 <ResumePlace><AppEntryGate>
                 <ChatProvider uid={auth.session!.user.id}>
                 <ChatBanner/>
+                <CapsuleTouch/>
                 <TabSwipe><DesktopFrame>
                 <PageSlide>{location => <Routes location={location}>
                     <Route path="/" element={<Home />} />
@@ -142,6 +148,8 @@ function SignedShell({live}:{live:boolean}){const auth=useAuth(),friend=useFrien
                     <Route path="/settings/whats-new" element={<WhatsNew />} />
                     <Route path="/settings/password" element={<ChangePassword />} />
                     <Route path="/settings/pin" element={<ChangePin />} />
+                    <Route path="/settings/capsule" element={<TimeCapsule />} />
+                    <Route path="/capsule" element={<CapsuleReader />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/inbox/earlier" element={<LegacyReminderHistory/>} />
                     <Route path="/inbox" element={<NotificationInbox />} />

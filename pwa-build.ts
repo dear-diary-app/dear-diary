@@ -98,6 +98,12 @@ self.addEventListener('push', event => {
    await privateNotification(who,{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{chat:true,account_id:data.account_id},actions:data.reply_action===true?[{action:'reply',title:'Open to reply'}]:[],renotify:true});
    return;
   }
+  if(data.type==='capsule'&&typeof data.account_id==='string'){
+   await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{capsule:true,account_id:data.account_id},renotify:true});return;
+  }
+  if(data.type==='capsule_reminder'&&typeof data.account_id==='string'){
+   await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{capsule_reminder:true,account_id:data.account_id},renotify:true});return;
+  }
   // Reminders now have server inbox events. Preserve the old local history without adding duplicates.
   await privateNotification('Dear Diary',{body,icon:BASE+'icons/diary-192.png',badge:BASE+'icons/diary-192.png',tag,data:{url:BASE+'#/inbox',account_id:data.account_id},renotify:false});
  })());
@@ -110,7 +116,9 @@ self.addEventListener('notificationclick', event => {
   const feed=event.notification.data?.feed===true&&/^[0-9a-f-]{36}$/i.test(event.notification.data?.post_id);
   const chat=Boolean(event.notification.data&&event.notification.data.chat);
   const reply=chat&&event.action==='reply';
-  const url=activity?BASE+'#/inbox?notice='+event.notification.data.activity_id:feed?BASE+'#/?post='+event.notification.data.post_id:BASE+(chat?(reply?'#/chat?compose=1':'#/chat'):'#/inbox');const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
+  const capsule=Boolean(event.notification.data&&event.notification.data.capsule);
+  const capsuleReminder=Boolean(event.notification.data&&event.notification.data.capsule_reminder);
+  const url=capsule?BASE+'#/capsule':capsuleReminder?BASE+'#/settings/capsule':activity?BASE+'#/inbox?notice='+event.notification.data.activity_id:feed?BASE+'#/?post='+event.notification.data.post_id:BASE+(chat?(reply?'#/chat?compose=1':'#/chat'):'#/inbox');const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
   const app=windows.find(client=>new URL(client.url).pathname.startsWith(BASE));
   if(app&&activity)app.postMessage({type:'diary-open-activity',activity_id:event.notification.data.activity_id,account_id:event.notification.data.account_id});
   if(app&&!feed&&!chat&&!activity)app.postMessage({type:'diary-open-inbox',account_id:event.notification.data.account_id});

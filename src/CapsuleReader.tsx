@@ -1,0 +1,48 @@
+import React,{useEffect,useState}from'react';
+import{Navigate}from'react-router-dom';
+import{useAuth}from'./store';
+import{friendModeOn}from'./friendPrivacy';
+import{personById,otherId}from'./model';
+import{SongPill}from'./Song';
+import{capsuleDelivered,capsuleRead,capsuleReplies,capsuleReply,type CapsuleMessage,type CapsuleReply}from'./capsule';
+import{CapsuleImage}from'./TimeCapsule';
+import'./capsule.css';
+
+const when=(iso:string)=>iso?new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+
+function ReplyBox({messageId,onSent}:{messageId:string;onSent:()=>void}){
+ const[text,setText]=useState(''),[busy,setBusy]=useState(false),[note,setNote]=useState('');
+ const send=async(e:React.FormEvent)=>{e.preventDefault();if(busy||!text.trim())return;setBusy(true);setNote('');try{await capsuleReply(messageId,text.trim());setText('');onSent();}catch{setNote('Your reply could not be saved. Try again.');}finally{setBusy(false);}};
+ return <form className="dd-capsule-replybox" onSubmit={e=>void send(e)}>
+  <textarea aria-label="Write a reply" rows={3} maxLength={4000} placeholder="Write back, just for yourself..." value={text} disabled={busy} onChange={e=>setText(e.target.value)}/>
+  {note&&<p className="dd-card-note" role="status">{note}</p>}
+  <button type="submit" className="dd-btn dd-btn-ghost" disabled={busy||!text.trim()}>{busy?'Saving...':'Save reply'}</button>
+ </form>;
+}
+
+export function CapsuleReader(){
+ const auth=useAuth(),locked=friendModeOn();
+ const[delivered,setDelivered]=useState<string|null|undefined>(undefined),[rows,setRows]=useState<CapsuleMessage[]>([]),[replies,setReplies]=useState<CapsuleReply[]>([]),[error,setError]=useState(false);
+ const loadReplies=async()=>{try{setReplies(await capsuleReplies());}catch{}};
+ useEffect(()=>{let alive=true;(async()=>{try{const at=await capsuleDelivered();if(!alive)return;setDelivered(at);if(at){setRows(await capsuleRead());await loadReplies();}}catch{if(alive)setError(true);}})();return()=>{alive=false;};},[]);
+ if(locked)return <Navigate to="/" replace/>;
+ const from=auth.me?personById(otherId(auth.me)).name:'';
+ if(delivered===undefined)return <main className="dd-capsule-reader"><p role="status" className="dd-capsule-reader-status">Opening...</p></main>;
+ if(error)return <main className="dd-capsule-reader"><p role="alert" className="dd-capsule-reader-status">This could not load. Nothing was changed.</p></main>;
+ if(!delivered)return <main className="dd-capsule-reader"><p className="dd-capsule-reader-status">Nothing here yet.</p></main>;
+ return <main className="dd-capsule-reader" aria-label="Time capsule message">
+  <header className="dd-capsule-reader-head"><small>A time capsule reached you</small><h1>From {from}, with love</h1><time dateTime={delivered}>Arrived {when(delivered)}</time></header>
+  {rows.map(m=><article key={m.id} className="dd-capsule-letter">
+   {m.body&&m.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para.split('\n').map((line,j)=><React.Fragment key={j}>{j>0&&<br/>}{line}</React.Fragment>)}</p>)}
+   {m.images.length>0&&<div className="dd-capsule-photos dd-capsule-photos-reader">{m.images.map(p=><CapsuleImage key={p} path={p} alt="A photo from the time capsule"/>)}</div>}
+   {m.song&&<SongPill song={m.song}/>}
+   <footer className="dd-capsule-letter-foot"><span>Last edited {when(m.updated_at)}</span></footer>
+   <section className="dd-capsule-replies" aria-label="Your replies">
+    {replies.filter(r=>r.message_id===m.id).map((r,i)=><p key={i} className="dd-capsule-reply"><span>{r.body}</span><small>You · {when(r.created_at)}</small></p>)}
+    <p className="dd-capsule-reply-note">Replies stay here, only for you. He will not read them.</p>
+    <ReplyBox messageId={m.id} onSent={()=>void loadReplies()}/>
+   </section>
+  </article>)}
+  {!rows.length&&<p className="dd-capsule-reader-status">Nothing here yet.</p>}
+ </main>;
+}

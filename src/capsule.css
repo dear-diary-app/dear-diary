@@ -1,0 +1,57 @@
+/* Time capsule: private composer (author) and the full-screen reader (recipient). */
+.dd-capsule-gate-card{margin-top:18px;text-align:left}
+.dd-capsule-gate-icon{display:inline-flex;color:var(--dd-accent,#8a5a6b);margin-bottom:8px}
+.dd-capsule-gate-card form{display:grid;gap:12px;margin-top:12px}
+.dd-capsule-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:10px}
+.dd-capsule-how p{margin:6px 0 0;line-height:1.55}
+.dd-capsule-timer{display:grid;gap:12px}
+.dd-capsule-arm{display:flex;align-items:center;gap:10px;font-weight:600}
+.dd-capsule-arm input{width:18px;height:18px}
+.dd-capsule-messages-title{margin:22px 4px 10px}
+.dd-capsule-message{display:grid;gap:12px}
+.dd-capsule-text{width:100%;min-height:140px;resize:vertical;padding:12px;border-radius:14px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;line-height:1.55}
+.dd-capsule-photos{display:flex;gap:10px;flex-wrap:wrap}
+.dd-capsule-photo{position:relative;display:inline-block}
+.dd-capsule-photo-remove{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:none;background:var(--dd-accent,#8a5a6b);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.dd-capsule-img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block}
+.dd-capsule-img-loading{background:var(--dd-line,#e3dcd2);animation:dd-capsule-pulse 1.4s ease-in-out infinite}
+@keyframes dd-capsule-pulse{50%{opacity:.5}}
+.dd-capsule-img-error{font-size:13px}
+.dd-capsule-message-tools{display:flex;gap:10px;align-items:center}
+.dd-capsule-message-actions{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dd-capsule-delete{color:#b3455a}
+.dd-capsule-edited{font-size:12.5px;opacity:.75;margin:0}
+.dd-capsule-add{width:100%;margin-top:6px}
+
+/* Reader: a quiet full-screen page with large, calm type. */
+.dd-capsule-reader{min-height:100dvh;padding:max(22px,env(safe-area-inset-top)) 20px calc(90px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;background:linear-gradient(180deg,var(--dd-bg-top,#f6f4ee),var(--dd-bg,#efeae2))}
+.dd-capsule-reader-status{display:block;text-align:center;margin-top:40vh;opacity:.7}
+.dd-capsule-reader-head{text-align:center;margin:26px 0 34px}
+.dd-capsule-reader-head small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:12px;opacity:.65;margin-bottom:10px}
+.dd-capsule-reader-head h1{font-size:30px;line-height:1.25;margin:0 0 8px}
+.dd-capsule-reader-head time{font-size:13.5px;opacity:.7}
+.dd-capsule-letter{margin:0 0 38px;padding:26px 22px;border-radius:22px;background:var(--dd-card,#fff);box-shadow:0 10px 30px rgba(90,70,60,.08)}
+.dd-capsule-letter>p{font-size:18.5px;line-height:1.72;margin:0 0 18px;white-space:normal}
+.dd-capsule-photos-reader{margin:4px 0 16px}
+.dd-capsule-photos-reader .dd-capsule-img{width:100%;height:auto;max-height:420px}
+.dd-capsule-letter-foot{display:flex;justify-content:flex-end;margin-top:14px;font-size:12.5px;opacity:.65}
+.dd-capsule-replies{margin-top:18px;padding-top:16px;border-top:1px solid var(--dd-line,#e8e1d6);display:grid;gap:10px}
+.dd-capsule-reply{margin:0;padding:10px 14px;border-radius:14px;background:var(--dd-field,#f6f2ea);font-size:15px;line-height:1.5}
+.dd-capsule-reply small{display:block;margin-top:4px;opacity:.6;font-size:12px}
+.dd-capsule-reply-note{margin:0;font-size:12.5px;opacity:.7}
+.dd-capsule-replybox{display:grid;gap:8px}
+.dd-capsule-replybox textarea{width:100%;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--dd-line,#e3dcd2);background:var(--dd-field,#fff);color:inherit;font:inherit;font-size:15px;line-height:1.5}
+.dd-capsule-replybox button{justify-self:end}
+
+/* Her reopen card in the Messages inbox. */
+.dd-capsule-inbox-card{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,var(--dd-card,#fff),var(--dd-field,#f6f2ea));box-shadow:0 8px 22px rgba(90,70,60,.1);text-decoration:none;color:inherit}
+.dd-capsule-inbox-card strong{display:block;font-size:15.5px}
+.dd-capsule-inbox-card small{display:block;opacity:.7;font-size:13px;margin-top:2px}
+
+/* Midnight theme: keep fields and letters readable in the dark palette. */
+.dd-app[data-theme="midnight"] :is(.dd-capsule-text,.dd-capsule-replybox textarea){background:var(--dd-dark-card);border-color:var(--dd-dark-line);color:#f0e3e6}
+.dd-app[data-theme="midnight"] :is(.dd-capsule-letter,.dd-capsule-inbox-card){background:var(--dd-dark-card);box-shadow:none}
+.dd-app[data-theme="midnight"] .dd-capsule-letter{color:#f0e3e6}
+.dd-app[data-theme="midnight"] .dd-capsule-reply{background:var(--dd-dark-raised)}
+.dd-app[data-theme="midnight"] .dd-capsule-reader{background:linear-gradient(180deg,#1b161c,#211b22);color:#f0e3e6}
+.dd-app[data-theme="midnight"] .dd-capsule-replies{border-top-color:var(--dd-dark-line)}

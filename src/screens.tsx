@@ -997,6 +997,15 @@ export function Settings() {
                     <ChevronRight size={18} />
                 </Link>
 
+                {auth.me === 'joydeep' && !friendModeOn() && <Link className="dd-menu-card" to="/settings/capsule">
+                    <span className="dd-menu-icon"><Clock /></span>
+                    <span className="dd-menu-text">
+                        <strong>Time capsule</strong>
+                        <small>Only you can see this</small>
+                    </span>
+                    <ChevronRight size={18} />
+                </Link>}
+
                 <section className="dd-settings-dropdowns" aria-label="More settings">
                     <PrivacySettings />
                     <DeviceUnlockSettings />
