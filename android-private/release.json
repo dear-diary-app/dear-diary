@@ -1,1 +1,5 @@
-{"code":29,"version":"2.18","notes":"App icon unread count\nUses your notification inbox unread total. Supported launchers may show a number; others show a dot. Android notification permission and launcher badges must be enabled. Counts refresh when the app syncs and on delivered pushes; background delivery can be delayed. Install over the existing app without clearing data."}
+{
+ "code": 30,
+ "version": "2.19",
+ "notes": "Nothing new"
+}
