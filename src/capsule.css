@@ -71,3 +71,12 @@
 .dd-capsule-preview-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px -8px 18px;padding:10px 12px;border-radius:14px;background:var(--dd-card,#fff);font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .dd-app[data-theme="midnight"] .dd-capsule-preview-bar{background:var(--dd-dark-raised);color:#f0e3e6}
 .dd-capsule-intro .dd-capsule-preview-bar{position:fixed;top:max(10px,env(safe-area-inset-top));left:16px;right:16px;margin:0}
+
+/* Reader is full screen: covers the bottom nav, small exit X at top right. */
+.dd-capsule-screen{position:fixed;inset:0;z-index:2100;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--dd-bg,#efeae2)}
+.dd-app[data-theme="midnight"] .dd-capsule-screen{background:#1b161c}
+.dd-capsule-exit{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:inherit;opacity:.6;cursor:pointer}
+.dd-capsule-exit:hover,.dd-capsule-exit:focus-visible{opacity:1}
+.dd-capsule-screen .dd-capsule-preview-bar{margin:-6px 40px 18px -8px}
+.dd-capsule-screen .dd-capsule-intro .dd-capsule-preview-bar,.dd-capsule-intro .dd-capsule-preview-bar{right:60px}
+.dd-with-nav:has(.dd-capsule-screen)>.dd-bottom-nav,.dd-with-nav:has(.dd-capsule-screen)>.dd-dock-frost{display:none}

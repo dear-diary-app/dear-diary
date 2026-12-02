@@ -82,7 +82,7 @@ async function openApp(p,uid){
  await p.getByText('best part of every ordinary day',{exact:false}).waitFor();
  assert.equal(await p.getByLabel('Write a reply',{exact:true}).count(),0,'no reply box in preview');
  await p.screenshot({path:'/tmp/capsule-preview-reader-his.png'});
- await p.getByRole('button',{name:'Close preview',exact:true}).click();
+ await p.getByRole('button',{name:'Close',exact:true}).click();
  await p.getByText('The timer',{exact:true}).waitFor();
  await p.waitForTimeout(300);
  assert.equal(calls.saveMsg.length,savesBefore,'preview writes no message');
@@ -173,6 +173,14 @@ async function openApp(p,uid){
  assert.equal(calls.reply[0].p_message_id,MSG1);
  await p.getByText('I miss you. I will keep this safe.',{exact:true}).waitFor();
  await p.screenshot({path:'/tmp/capsule-reader-hers.png',fullPage:true});
+ const nav=p.locator('.dd-bottom-nav');
+ if(await nav.count()){const box=await nav.first().boundingBox();if(box){const top=await p.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('.dd-capsule-screen')!==null,{x:box.x+box.width/2,y:box.y+box.height/2});assert.ok(top,'bottom nav is covered by the reader');}}
+ const xb=await p.getByRole('button',{name:'Close',exact:true}).boundingBox();assert.ok(xb&&xb.x>340&&xb.y<40,'exit X at top right');
+ await p.screenshot({path:'/tmp/capsule-reader-x-hers.png'});
+ await p.getByRole('button',{name:'Close',exact:true}).click();
+ await p.waitForFunction(()=>!location.hash.includes('capsule'));
+ assert.equal(await p.locator('.dd-capsule-screen').count(),0,'exit returns to the normal app');
+ for(let n=0;n<2;n++){await p.evaluate(()=>location.hash='/capsule');await p.getByRole('button',{name:"I'm ready",exact:true}).waitFor();await p.getByRole('button',{name:"I'm ready",exact:true}).click();await p.getByText('From Joydeep, with love',{exact:true}).waitFor();await p.getByRole('button',{name:'Close',exact:true}).click();await p.waitForFunction(()=>!location.hash.includes('capsule'));}
  assert.deepEqual(errors,[]);
  console.log('PASS her side delivered: inbox card, reader with photo+song+last edited, reply saved');
  await p.close();}
