@@ -71,7 +71,14 @@ const t0=Date.now();await shutter().click();
 for(let i=0;i<100&&uploads.length<1;i++)await p.waitForTimeout(100);
 assert.equal(uploads.length,1,'auto capture uploads once');
 const dt=uploads[0]-t0;assert.ok(dt>=1800&&dt<4500,'upload at about 2s, got '+dt);
-// 4. invalid values never arm a timer
+// 4. chips 5/10/20 arm the right timer; typed out-of-range values clamp or turn it off
+for(const n of [5,10,20]){await p.getByRole('button',{name:n+'s',exact:true}).click();assert.equal(await shutter().getAttribute('aria-label'),'Start '+n+' second timer');}
+const box=p.getByLabel('Custom timer seconds, 1 to 20',{exact:true});
+await box.fill('25');assert.equal(await box.inputValue(),'20');assert.equal(await shutter().getAttribute('aria-label'),'Start 20 second timer');
+await box.fill('0');assert.equal(await box.inputValue(),'');assert.equal(await shutter().getAttribute('aria-label'),'Capture instant');
+await box.fill('abc');assert.equal(await shutter().getAttribute('aria-label'),'Capture instant');
+await box.fill('7');assert.equal(await shutter().getAttribute('aria-label'),'Start 7 second timer');
+await p.getByRole('button',{name:'Off',exact:true}).click();assert.equal(await shutter().getAttribute('aria-label'),'Capture instant');
 await p.waitForTimeout(500);
 assert.deepEqual(errors,[]);
 console.log('PASS timer: chips, cancel, custom seconds, auto capture+upload at zero (about '+dt+'ms)');
