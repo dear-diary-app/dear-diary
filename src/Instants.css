@@ -35,3 +35,5 @@
 .dd-instant-dialog .dd-instant-timer-input:focus{box-shadow:none;border-color:#fff}
 .dd-instant-dialog .dd-instant-timer-cancel{height:34px;padding:0 18px;border-radius:17px;font-size:13px;background:#ffffff22;color:#fff;border:1px solid #ffffff44}
 .dd-instant-countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:min(34vw,150px);font-weight:700;color:#fff;text-shadow:0 2px 12px #000a;pointer-events:none;font-variant-numeric:tabular-nums}
+
+.dd-instant-archive-tile .dd-instant-age{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 6px;font-size:10px;font-style:normal;line-height:1.2;text-align:center;color:#fff;background:linear-gradient(transparent,#000a);text-shadow:0 1px 3px #000;pointer-events:none}
