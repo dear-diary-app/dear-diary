@@ -29,7 +29,8 @@ import { TimeCapsule } from './TimeCapsule';
 import { CapsuleReader } from './CapsuleReader';
 import { useCapsuleTouch } from './capsule';
 
-function CapsuleTouch(){useCapsuleTouch();return null;}
+function CapsuleTouch(){useCapsuleTouch();useFingerprintDefaultOff();return null;}
+import{useFingerprintDefaultOff}from'./FingerprintSetting';
 
 function Guarded({ person, children }: { person: PersonId; children: React.ReactNode }) {
     const auth = useAuth();

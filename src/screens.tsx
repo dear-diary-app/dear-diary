@@ -4,6 +4,7 @@ import{ReelQuickShare}from'./ReelQuickShare';
 import{friendModeOn}from'./friendPrivacy';
 import{FriendModeSettings}from'./FriendMode';
 import{AndroidUnlock,nativeUnlockAvailable,enrollAndroidUnlock}from'./AndroidUnlock';
+import{FingerprintSettings}from'./FingerprintSetting';
 import{DeviceUnlockSettings,DeviceUnlockButton,fingerprintFirst}from'./DeviceUnlock';
 import {SongTasteSettings} from './SongTaste';
 import { PageLockedContext, useDesktopIdle, usePageLocked } from './DesktopIdleLock';
@@ -1008,6 +1009,7 @@ export function Settings() {
 
                 <section className="dd-settings-dropdowns" aria-label="More settings">
                     <PrivacySettings />
+                    <FingerprintSettings />
                     <DeviceUnlockSettings />
                     <VoiceLockSettings />
                     <AISettings />
