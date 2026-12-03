@@ -38,4 +38,4 @@
 
 .dd-instant-archive-tile .dd-instant-age{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 6px;font-size:10px;font-style:normal;line-height:1.2;text-align:center;color:#fff;background:linear-gradient(transparent,#000a);text-shadow:0 1px 3px #000;pointer-events:none}
 
-.dd-instant-view-frame p{background:none;padding:8px 0}.dd-instant-dialog.is-archive .dd-instant-view-frame img{object-fit:cover}.dd-instant-view-reaction{position:absolute;top:7%;right:9%;display:grid;place-items:center;width:46px;height:46px;font-size:34px;filter:drop-shadow(0 2px 5px #000a);pointer-events:none;z-index:2}.dd-instant-view-reaction .dd-color-emoji{width:38px;height:38px}
+.dd-instant-view-frame p{background:none;padding:8px 0}.dd-instant-dialog.is-archive .dd-instant-view-frame img{object-fit:cover}.dd-instant-view-wrap{position:relative}.dd-instant-view-reaction{position:absolute;top:-22px;right:10%;display:grid;place-items:center;width:46px;height:46px;font-size:34px;filter:drop-shadow(0 2px 5px #000a);pointer-events:none;z-index:2}.dd-instant-view-reaction .dd-color-emoji{width:38px;height:38px}
