@@ -15,7 +15,7 @@ async function openApp(p,uid){
   return r.fulfill({json:u.includes('diary_pin_status')?{hasPin:true,locked:false}:u.includes('profiles')?u.includes('select=username')?{username:'joydeep'}:[{id:JOY,username:'joydeep',display_name:'Joydeep'},{id:ARU,username:'aruba',display_name:'Aruba'}]:u.includes('app_settings')?{theme:'midnight'}:[]});
  });
  await p.route('**/functions/v1/**',r=>r.fulfill({json:{hasPin:true,locked:false,ok:true}}));
- await p.route('**/functions/v1/instant-media**',r=>r.fulfill({body:jpegBytes,contentType:'image/jpeg'}));
+ await p.route('**/functions/v1/instant-media**',r=>r.fulfill({body:jpegBytes,contentType:'image/jpeg',headers:{'access-control-allow-origin':'*','access-control-expose-headers':'X-Instant-Caption','X-Instant-Caption':encodeURIComponent('Chai time')}}));
  await p.route('**/realtime/**',r=>r.abort());
  await p.goto((process.env.TEST_ORIGIN||'http://127.0.0.1:5199')+'/dear-diary/');
  await p.getByLabel('Email',{exact:true}).fill('synthetic@example.com');
@@ -40,9 +40,9 @@ const rows=await p.locator('.dd-instant-inbox-row small').allTextContents();cons
 assert.ok(rows.some(t=>t.endsWith('36 minutes ago')));assert.ok(rows.some(t=>t.endsWith('just now')));assert.ok(rows.some(t=>t.endsWith('4 hours ago')));
 assert.ok(!rows.some(t=>/\d+ ?[mh]$/.test(t)));
 await p.screenshot({path:'/tmp/age-grid.png'});
-await p.locator('.dd-instant-archive-tile').nth(5).click();
+await p.locator('.dd-instant-archive-tile').nth(0).click();
 await p.getByText('Your private sent copy').waitFor();
-assert.ok(await p.getByText('Sent 3 days ago').isVisible());
+assert.ok(await p.getByText('Sent 5 minutes ago').isVisible());assert.equal(await p.locator('.dd-instant-view-reaction').count(),1);const cap=await p.evaluate(()=>{const i=document.querySelector('.dd-instant-view-frame img'),f=document.querySelector('.dd-instant-view-frame');return{fit:getComputedStyle(i).objectFit,w:i.clientWidth===f.clientWidth&&i.clientHeight===f.clientHeight}});console.log(JSON.stringify(cap));assert.equal(cap.fit,'cover');
 await p.screenshot({path:'/tmp/age-viewer.png'});
 assert.deepEqual(errors,[]);
 console.log('PASS age labels');
