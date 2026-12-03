@@ -26,3 +26,12 @@
 .dd-instant-fly{position:fixed;z-index:30;object-fit:cover;border-radius:24%;pointer-events:none;transform-origin:center;animation:dd-instant-fly .4s cubic-bezier(.3,.05,.45,1) both}@keyframes dd-instant-fly{0%{transform:translate(0,0) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(var(--fly-x),var(--fly-y)) scale(var(--fly-scale));opacity:0}}.dd-instant-retry{display:block;margin:10px auto}.dd-instant-camera-actions:has(+.dd-instant-capture-hint){gap:38px}@media(prefers-reduced-motion:reduce){.dd-instant-fly{animation:none;display:none}}
 
 .dd-instant-tap-card{cursor:pointer;transition:transform .28s ease,opacity .28s ease;animation:dd-instant-card-enter .28s ease both}.dd-instant-card-stack.is-leaving .dd-instant-tap-card{animation:none;transform:translateY(-24px) rotate(-5deg) scale(.94);opacity:0}.dd-instant-tap-card:focus-visible{outline:2px solid white;outline-offset:4px}.dd-instant-stack-hint{font-size:12px;text-align:center;color:#ddd;margin:12px auto}.dd-instant-tap-card[aria-disabled=true]{pointer-events:none}@keyframes dd-instant-card-enter{from{opacity:.3;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.dd-instant-tap-card{animation:none;transition:none}}
+
+/* Self-timer (Instants camera only) */
+.dd-instant-timer-row{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 2px;color:#ddd;font-size:12px;flex-wrap:wrap}
+.dd-instant-dialog .dd-instant-timer-chip{min-width:38px;height:30px;padding:0 9px;border-radius:15px;font-size:12px;line-height:1;background:#ffffff14;color:#eee;border:1px solid #ffffff22}
+.dd-instant-dialog .dd-instant-timer-chip.is-on,.dd-instant-dialog .dd-instant-timer-input.is-on{background:#fff;color:#222;border-color:#fff}
+.dd-instant-dialog .dd-instant-timer-input{width:54px;height:30px;padding:0 6px;border-radius:15px;font-size:12px;text-align:center;background:#ffffff14;color:#eee;border:1px solid #ffffff22;box-shadow:none}
+.dd-instant-dialog .dd-instant-timer-input:focus{box-shadow:none;border-color:#fff}
+.dd-instant-dialog .dd-instant-timer-cancel{height:34px;padding:0 18px;border-radius:17px;font-size:13px;background:#ffffff22;color:#fff;border:1px solid #ffffff44}
+.dd-instant-countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:min(34vw,150px);font-weight:700;color:#fff;text-shadow:0 2px 12px #000a;pointer-events:none;font-variant-numeric:tabular-nums}
