@@ -39,6 +39,8 @@ for(const [name,w,h,touch] of [['phone',390,844,true],['desktop',1440,900,false]
  console.log(name,JSON.stringify(m));
  if(touch){assert.ok(m.bgOnChat&&!m.bgOnList);assert.ok(m.headBlur.includes('blur'));}
  else{assert.ok(!m.bgOnChat&&m.bgOnList,'desktop unchanged');}
+ const gk=await p.evaluate(()=>{const g=document.querySelector('.dd-gk-launch').getBoundingClientRect(),t=document.querySelector('.dd-chat-topics-toggle').getBoundingClientRect(),n=document.querySelector('.dd-contact-label h1').getBoundingClientRect();return{gkLeft:g.left,gkRight:g.right,gkW:g.width,gkH:g.height,sparkRight:t.right,nameRight:n.right,name:document.querySelector('.dd-contact-label h1').scrollWidth<=n.width+1}});console.log(name,JSON.stringify(gk));
+ if(touch){assert.ok(gk.gkLeft>=gk.sparkRight-0.5,'GK right of sparkle');assert.ok(gk.name);}else{assert.ok(gk.gkLeft<gk.sparkRight,'desktop order unchanged');}
  await p.screenshot({path:'/tmp/wall-'+name+'.png'});
  assert.deepEqual(errors,[]);
  await p.close();

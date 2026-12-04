@@ -2206,3 +2206,6 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-head :is(h1,p){text-shadow:0 0 7px #ffffffb3,0 1px 2px #ffffff80}
 .dd-app[data-theme=midnight] .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-head :is(h1,p){text-shadow:0 1px 6px #000c,0 0 2px #0008}
 .dd-app.dd-app.dd-app .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>:is(.dd-chat-head,.dd-chat-compose){background:none}
+/* Phone/tablet chat header: GK button sits at the far right, after the conversation (sparkle) button. */
+.dd-with-nav:not(.dd-desktop) .dd-chat-head>.dd-chat-status-group{order:1}
+.dd-with-nav:not(.dd-desktop) .dd-chat-head>.dd-gk-launch{order:2}
