@@ -13,7 +13,7 @@ import {cleanChatWeather,type ChatWeather} from './ChatWeather';
 import {cleanSong,type Song} from './ChatMusic';
 import { cleanVoice, uploadVoice, voiceExt, type Voice } from './chatAudio';
 import { primeImage, removeImages, uploadImages } from './chatImages';
-import { uploadViewOnce } from './viewOnceApi';
+import { uploadViewOnce, sweepViewOnce } from './viewOnceApi';
 
 export interface ChatMsg {
     effect?:MessageEffect|null;
@@ -284,6 +284,7 @@ export function ChatProvider({ uid, children }: { uid: string; children: React.R
                 if (error) return false;
                 setMessages(prev => dropMessage(prev, id));
                 if (old.images.length) removeImages(old.images);
+                if (old.view_once) void sweepViewOnce();
                 return true;
             } catch { return false; }
         },

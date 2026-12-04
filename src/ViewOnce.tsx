@@ -32,10 +32,15 @@ export function ViewOnceBubble({m,mine,uid,sending}:{m:ChatMsg;mine:boolean;uid:
   setNote(NOTE[r.why]||NOTE.network);
  };
  return <div className={`dd-vo${opened?' is-opened':''}${canOpen?' is-ready':''}`}>
-  <button type="button" className="dd-vo-bubble" disabled={!canOpen||busy} aria-label={opened?'Opened photo':mine?'Photo, view once':'Photo, tap to open once'} onClick={e=>{e.stopPropagation();void tap();}} onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+  {mine
+  ?<div className="dd-vo-bubble is-mine" aria-label="Photo, view once. Hold to unsend.">
    <span className="dd-vo-icon"><Eye/></span>
    <span className="dd-vo-label">{opened?'Opened':busy?'Opening...':'Photo'}</span>
-  </button>
+  </div>
+  :<button type="button" className="dd-vo-bubble" disabled={!canOpen||busy} aria-label={opened?'Opened photo':'Photo, tap to open once'} onClick={e=>{e.stopPropagation();void tap();}} onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+   <span className="dd-vo-icon"><Eye/></span>
+   <span className="dd-vo-label">{opened?'Opened':busy?'Opening...':'Photo'}</span>
+  </button>}
   {note&&<span className="dd-vo-note" role="status">{note}</span>}
   {shot&&<ViewOnceViewer url={shot} onClose={()=>{URL.revokeObjectURL(shot);setShot(null);}}/>}
  </div>;

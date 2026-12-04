@@ -15,7 +15,7 @@ Deno.serve(async req=>{
   const stale=await db.from('view_once_photos').select('id').eq('state','staged').lt('created_at',new Date(Date.now()-3600000).toISOString()).limit(20);for(const s of stale.data||[])await db.from('view_once_photos').delete().eq('id',s.id).eq('state','staged');
   const todo=await db.from('view_once_cleanup').select('path').limit(20);for(const x of todo.data||[]){const r=await db.storage.from('view-once').remove([x.path]);if(!r.error)await db.from('view_once_cleanup').delete().eq('path',x.path);}
   if(req.headers.get('content-type')?.includes('application/json')){
-   const body=await req.json();if(!uuid(String(body.id||''))||body.action!=='open')return json({error:'Invalid request'},400);
+   const body=await req.json();if(body.action==='sweep')return json({ok:true});if(!uuid(String(body.id||''))||body.action!=='open')return json({error:'Invalid request'},400);
    const id=String(body.id).toLowerCase();
    // 1) Must be the real Android app: a single-use ticket bound to this exact photo.
    const ok=await db.rpc('consume_apk_ticket',{p_user:user.id,p_ticket:String(body.ticket||''),p_purpose:'vo:'+id});if(ok.error||ok.data!==true)return json({error:'app_only'},403);

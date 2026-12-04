@@ -70,3 +70,6 @@ export function useViewOnceState(id:string,sending:boolean){
  useEffect(()=>{const f=()=>tick(n=>n+1);subs.add(f);listen();if(!sending&&known.get(id)!=='opened'){want.add(id);if(!timer)timer=window.setTimeout(flush,30);}return()=>{subs.delete(f);};},[id,sending]);
  return known.get(id)??null;
 }
+
+/** After an unsend: asks the server to remove the queued file right away. Failure is harmless, the next call sweeps it. */
+export async function sweepViewOnce():Promise<void>{try{await call('view-once',{action:'sweep'});}catch{/* ignore */}}
