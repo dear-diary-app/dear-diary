@@ -35,12 +35,13 @@ for(const [name,w,h,touch] of [['phone',390,844,true],['desktop',1440,900,false]
  await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify({background:'photo',photo:v})),['dd_chat_style_v1_'+JOY,photo]);
  await p.evaluate(()=>location.hash='/chat/thread');
  await p.locator('.dd-chat').waitFor();await p.waitForTimeout(900);
- const m=await p.evaluate(()=>{const c=document.querySelector('.dd-chat'),l=document.querySelector('.dd-chat-list'),h=document.querySelector('.dd-chat-head'),k=document.querySelector('.dd-chat-compose');const cs=getComputedStyle(c),ls=getComputedStyle(l);const R=e=>e.getBoundingClientRect();return{bgOnChat:cs.backgroundImage.includes('data:image'),bgOnList:ls.backgroundImage.includes('data:image'),headTop:R(h).top,headBottomEdge:R(k).bottom,chatBottom:R(c).bottom,headBlur:getComputedStyle(h,'::before').backdropFilter,list:[R(l).top,R(l).bottom],chat:[R(c).top,R(c).bottom]}});
+ const m=await p.evaluate(()=>{const c=document.querySelector('.dd-chat'),l=document.querySelector('.dd-chat-list'),h=document.querySelector('.dd-chat-head'),k=document.querySelector('.dd-chat-compose');const cs=getComputedStyle(c),ls=getComputedStyle(l);const R=e=>e.getBoundingClientRect();return{bgOnChat:cs.backgroundImage.includes('data:image'),bgOnList:ls.backgroundImage.includes('data:image'),headTop:R(h).top,headBottomEdge:R(k).bottom,chatBottom:R(c).bottom,headBlur:getComputedStyle(h,'::before').backdropFilter,hbm:getComputedStyle(h,'::before').maskImage,list:[R(l).top,R(l).bottom],chat:[R(c).top,R(c).bottom]}});
  console.log(name,JSON.stringify(m));
  if(touch){assert.ok(m.bgOnChat&&!m.bgOnList);assert.ok(m.headBlur.includes('blur'));}
  else{assert.ok(!m.bgOnChat&&m.bgOnList,'desktop unchanged');}
  const gk=await p.evaluate(()=>{const g=document.querySelector('.dd-gk-launch').getBoundingClientRect(),t=document.querySelector('.dd-chat-topics-toggle').getBoundingClientRect(),n=document.querySelector('.dd-contact-label h1').getBoundingClientRect();return{gkLeft:g.left,gkRight:g.right,gkW:g.width,gkH:g.height,sparkRight:t.right,nameRight:n.right,name:document.querySelector('.dd-contact-label h1').scrollWidth<=n.width+1}});console.log(name,JSON.stringify(gk));
  if(touch){assert.ok(gk.gkLeft>=gk.sparkRight-0.5,'GK right of sparkle');assert.ok(gk.name);}else{assert.ok(gk.gkLeft<gk.sparkRight,'desktop order unchanged');}
+ if(touch){await p.evaluate(()=>{const l=document.querySelector('.dd-chat-list');l.innerHTML='';for(let i=0;i<14;i++){const r=document.createElement('div');r.className='dd-chat-row '+(i%2?'is-mine':'');r.innerHTML='<div class="dd-chat-msg" style="padding:12px 14px;border-radius:18px;max-width:75%;background:#fffaf5;color:#4a3b34">Sample message number '+i+' to show scrolling under the glass</div>';l.appendChild(r);}l.scrollTop=140;});await p.waitForTimeout(300);}
  await p.screenshot({path:'/tmp/wall-'+name+'.png'});
  assert.deepEqual(errors,[]);
  await p.close();
