@@ -1748,7 +1748,7 @@ html.dd-chat-typing .dd-dock-frost{display:none}
 [data-chat-weight=medium] :is(.dd-chat-text,.dd-chat-bar textarea) { font-weight:600; }
 .dd-app.dd-app.dd-app.dd-app [data-chat-accent] :is(.dd-chat-send,.dd-chat-bottom) { background:var(--chat-accent);color:#fff; }
 .dd-app.dd-app.dd-app [data-chat-accent] .dd-chat-row.is-mine .dd-chat-msg:not(.is-sticker),[data-chat-accent] .dd-style-sample-mine { background:color-mix(in srgb,var(--lg-fallback,#fffaf5) 82%,var(--chat-accent));border-color:var(--chat-accent); }
-[data-chat-bg] .dd-chat-list { background:linear-gradient(var(--chat-photo-shade,#ffffff35),var(--chat-photo-shade,#ffffff35)),var(--chat-wallpaper);background-size:cover;background-position:center;border-radius:18px; }
+.dd-desktop [data-chat-bg] .dd-chat-list { background:linear-gradient(var(--chat-photo-shade,#ffffff35),var(--chat-photo-shade,#ffffff35)),var(--chat-wallpaper);background-size:cover;background-position:center;border-radius:18px; }
 .dd-app[data-theme=midnight] [data-chat-bg] { --chat-photo-shade:#11132299; }
 .dd-app.dd-app.dd-app [data-chat-bg] .dd-chat-msg:not(.is-sticker) { background:var(--lg-fallback,#fffaf5); }
 .dd-app.dd-app.dd-app [data-chat-bg][data-chat-accent] .dd-chat-row.is-mine .dd-chat-msg:not(.is-sticker) { background:color-mix(in srgb,var(--lg-fallback,#fffaf5) 82%,var(--chat-accent)); }
@@ -2196,3 +2196,10 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-bottom-nav.dd-bottom-nav-five{grid-template-columns:repeat(5,minmax(0,1fr))}.dd-bottom-nav-five .dd-bottom-tab{font-size:10px;white-space:nowrap}@media(max-width:350px){.dd-bottom-nav.dd-bottom-nav-five{width:calc(100% - 20px);padding:5px;gap:1px}.dd-bottom-nav-five .dd-bottom-tab{font-size:9px}}
 
 .dd-story-studio-full .dd-story-studio-preview{display:flex;align-items:center;justify-content:center}.dd-story-studio-full .dd-story-canvas-box{position:relative;height:min(100dvh,var(--dd-ch));max-width:100vw;max-height:100dvh;width:auto;background:#17131b}.dd-story-studio-full .dd-story-canvas-box canvas{width:100%;height:100%}
+
+/* Phone/tablet chat: custom wallpaper fills the whole screen; header and message bar are frosted over it. */
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]{background:linear-gradient(var(--chat-photo-shade,#ffffff35),var(--chat-photo-shade,#ffffff35)),var(--chat-wallpaper);background-size:cover;background-position:center}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg] .dd-chat-list{background:none}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>:is(.dd-chat-head,.dd-chat-compose)::before{content:'';position:absolute;left:0;right:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-head::before{top:-120px;bottom:0;background:color-mix(in srgb,var(--dd-bg-top,#fdf9f4) 72%,transparent)}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-compose::before{top:0;bottom:-120px;background:color-mix(in srgb,var(--dd-bg-bottom,#f8ede2) 72%,transparent)}
