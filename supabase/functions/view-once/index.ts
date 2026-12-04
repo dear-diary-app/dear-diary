@@ -8,6 +8,14 @@ Deno.serve(async req=>{
  const headers={...cors,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'},json=(body:unknown,status=200)=>Response.json(body,{status,headers});
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});if(req.method!=='POST')return json({error:'Method not allowed'},405);
  const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+ const cronKey=Deno.env.get('DIARY_PUSH_CRON');
+ if(cronKey&&req.headers.get('x-diary-cron')===cronKey){
+  // Scheduled sweep (every minute): same housekeeping as below, no user involved, up to 100 files per run.
+  const stale=await db.from('view_once_photos').select('id').eq('state','staged').lt('created_at',new Date(Date.now()-3600000).toISOString()).limit(100);for(const s of stale.data||[])await db.from('view_once_photos').delete().eq('id',s.id).eq('state','staged');
+  const q=await db.from('view_once_cleanup').select('path').limit(100);if(q.error)return json({error:'Cleanup unavailable'},500);let removed=0;
+  for(const x of q.data||[]){const r=await db.storage.from('view-once').remove([x.path]);if(!r.error){await db.from('view_once_cleanup').delete().eq('path',x.path);removed++;}}
+  return json({removed});
+ }
  const{data:{user}}=await db.auth.getUser((req.headers.get('authorization')||'').replace(/^Bearer /i,''));if(!user)return json({error:'Sign in again.'},401);
  const friend=await db.rpc('friend_id',{of_user:user.id});if(!friend.data)return json({error:'Linked friend unavailable'},403);
  try{
