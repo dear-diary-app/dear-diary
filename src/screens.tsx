@@ -3,8 +3,8 @@ import{ReelsNavPreference}from'./ReelsNavPreference';
 import{ReelQuickShare}from'./ReelQuickShare';
 import{friendModeOn}from'./friendPrivacy';
 import{FriendModeSettings}from'./FriendMode';
-import{AndroidUnlock,nativeUnlockAvailable,enrollAndroidUnlock}from'./AndroidUnlock';
-import{FingerprintSettings}from'./FingerprintSetting';
+import{AndroidUnlock,nativeUnlockAvailable,deviceUnlockAllowed,enrollAndroidUnlock}from'./AndroidUnlock';
+import{FingerprintSettings,gateToggleAvailable,gateOn}from'./FingerprintSetting';
 import{DeviceUnlockSettings,DeviceUnlockButton,fingerprintFirst}from'./DeviceUnlock';
 import {SongTasteSettings} from './SongTaste';
 import { PageLockedContext, useDesktopIdle, usePageLocked } from './DesktopIdleLock';
@@ -147,7 +147,7 @@ export function AppEntryGate({ children }: { children: React.ReactNode }) {
     };
     return <PageLockedContext.Provider value={idleLocked}><VoiceLockProvider person={auth.me!} uid={auth.session!.user.id} active={stage==='open'&&!idleLocked} onLock={lock}>
         {stage==='pin'?<Pin person={auth.me!} appEntry requireFreshUnlock={requireFreshUnlock.current} onEntryUnlock={()=>{clearFreshUnlock();setStage('open');}}/>:<>
-            {idleLocked&&<><p className="dd-idle-notice" role="status">Locked after 2 minutes of inactivity. Unlock to return. Unsent drafts stay on this page.</p><Pin person={auth.me!} appEntry onEntryUnlock={resume}/></>}
+            {idleLocked&&<><Pin person={auth.me!} appEntry onEntryUnlock={resume}/></>}
             <div data-dd-app-open={!idleLocked} hidden={idleLocked} {...(idleLocked?{inert:''}:{})} aria-hidden={idleLocked||undefined}>{children}</div>
         </>}
     </VoiceLockProvider></PageLockedContext.Provider>;
@@ -198,7 +198,7 @@ export function Pin({ person, appEntry = false, requireFreshUnlock = false, onEn
     const { go, portal } = useGo();
     const [stage, setStage] = useState<'checking' | 'unavailable' | 'enter' | 'create' | 'confirm' | 'owner'>('checking');
     const [showPin,setShowPin]=useState(()=>requireFreshUnlock||nativeUnlockAvailable()||!appEntry||!fingerprintFirst(auth.session!.user.id));
-    const [nativePending,setNativePending]=useState(()=>appEntry&&nativeUnlockAvailable()&&!requireFreshUnlock);
+    const [nativePending,setNativePending]=useState(()=>appEntry&&nativeUnlockAvailable()&&deviceUnlockAllowed()&&!requireFreshUnlock);
     const [pin, setPin] = useState('');
     const [firstPin, setFirstPin] = useState('');
     const [error, setError] = useState<string | null>(null);
