@@ -13,19 +13,20 @@ import {cleanChatWeather,type ChatWeather} from './ChatWeather';
 import {cleanSong,type Song} from './ChatMusic';
 import { cleanVoice, uploadVoice, voiceExt, type Voice } from './chatAudio';
 import { primeImage, removeImages, uploadImages } from './chatImages';
+import { uploadViewOnce } from './viewOnceApi';
 
 export interface ChatMsg {
     effect?:MessageEffect|null;
     id: string; sender_id: string; recipient_id: string; body: string; sticker: string | null; gif_id: string | null; reply_to: string | null;
-    reactions: Record<string, string>; created_at: string; seen_at: string | null; edited_at: string | null; images: string[]; state?: 'sending' | 'failed'; sendError?:string; scheduled?: boolean; audio?: Voice | null; song?:Song|null;weather?:ChatWeather|null;
+    reactions: Record<string, string>; created_at: string; seen_at: string | null; edited_at: string | null; images: string[]; view_once?:boolean; state?: 'sending' | 'failed'; sendError?:string; scheduled?: boolean; audio?: Voice | null; song?:Song|null;weather?:ChatWeather|null;
 }
-const COLS = 'id, sender_id, recipient_id, body, sticker, gif_id, reply_to, reactions, created_at, seen_at, edited_at, images, scheduled, audio, song, weather, effect';
+const COLS = 'id, sender_id, recipient_id, body, sticker, gif_id, reply_to, reactions, created_at, seen_at, edited_at, images, scheduled, audio, song, weather, effect, view_once';
 const PAGE = 60;
 const byTime = (a: ChatMsg, b: ChatMsg) => a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : 1;
 function clean(r: unknown): ChatMsg | null {
     const m = r as Partial<ChatMsg> | null;
     if (!m || typeof m.id !== 'string' || typeof m.sender_id !== 'string' || typeof m.created_at !== 'string') return null;
-    return { effect:cleanEffect(m.effect),weather:cleanChatWeather(m.weather), song:cleanSong(m.song), audio:cleanVoice(m.audio), scheduled:m.scheduled===true, id: m.id, sender_id: m.sender_id, recipient_id: String(m.recipient_id ?? ''), body: typeof m.body === 'string' ? m.body : '', sticker: typeof m.sticker === 'string' ? m.sticker : null, gif_id: isGifId(m.gif_id) ? m.gif_id : null,
+    return { view_once:m.view_once===true,effect:cleanEffect(m.effect),weather:cleanChatWeather(m.weather), song:cleanSong(m.song), audio:cleanVoice(m.audio), scheduled:m.scheduled===true, id: m.id, sender_id: m.sender_id, recipient_id: String(m.recipient_id ?? ''), body: typeof m.body === 'string' ? m.body : '', sticker: typeof m.sticker === 'string' ? m.sticker : null, gif_id: isGifId(m.gif_id) ? m.gif_id : null,
         reply_to: typeof m.reply_to === 'string' ? m.reply_to : null, reactions: m.reactions && typeof m.reactions === 'object' ? m.reactions as Record<string, string> : {},
         created_at: m.created_at, seen_at: typeof m.seen_at === 'string' ? m.seen_at : null, edited_at: typeof m.edited_at === 'string' ? m.edited_at : null,
         images: Array.isArray(m.images) ? (m.images as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 3) : [] };
@@ -44,6 +45,7 @@ export interface ChatApi {
     sendSong: (song:Song,replyTo?:string|null)=>void;
     sendVoice: (blob: Blob, duration: number, mime: string, peaks: number[], replyTo?: string | null) => void;
     sendImages: (files: Blob[], body: string, replyTo?: string | null) => void;
+    sendViewOnce: (file: Blob) => void;
     retry: (id: string) => void; discard: (id: string) => void; unsend: (id: string) => Promise<boolean>; deleteForMe:(id:string)=>Promise<boolean>; edit: (id: string, body: string) => void; react: (id: string, emoji: string) => void;
     loadOlder: () => Promise<void>; typing: (on: boolean) => void; setViewing: (on: boolean) => void; reload: () => void;
 }
@@ -187,9 +189,15 @@ export function ChatProvider({ uid, children }: { uid: string; children: React.R
             if (await insert({ ...m, images: paths })) pending.current.delete(m.id);
         } catch(e) { setMessages(prev => prev.map(x => x.id === m.id ? { ...x, state: 'failed',sendError:e instanceof Error&&/^Photo upload .+\[(AUTH|SIZE|TIMEOUT|NETWORK|PHOTO)\]$/.test(e.message)?e.message:chatSendError('photo',e) } : x)); }
     }, []);
+    const pendingVO = useRef(new Map<string, Blob>());
+    // View once: the photo goes to a private store the recipient can never read from. The chat row carries no image.
+    const sendWithViewOnce = useCallback(async (m: ChatMsg, blob: Blob) => {
+        try { await uploadViewOnce(m.id, blob); if (await insert(m)) pendingVO.current.delete(m.id); }
+        catch(e) { setMessages(prev => prev.map(x => x.id === m.id ? { ...x, state: 'failed', sendError: e instanceof Error && /^Photo upload .+\[(AUTH|SIZE|TIMEOUT|NETWORK|PHOTO)\]$/.test(e.message) ? e.message : chatSendError('photo', e) } : x)); }
+    }, []);
     const insert = useCallback(async (m: ChatMsg): Promise<boolean> => {
         try {
-            let { data, error } = await supabase.from('chat_messages').insert({ id: m.id, body: m.body, sticker: m.sticker, gif_id: m.gif_id, reply_to: m.reply_to, images: m.images, audio: m.audio || null, song:m.song||null,weather:m.weather||null,effect:m.effect||null }).select(COLS).single();
+            let { data, error } = await supabase.from('chat_messages').insert({ id: m.id, body: m.body, sticker: m.sticker, gif_id: m.gif_id, reply_to: m.reply_to, images: m.images, view_once: m.view_once===true, audio: m.audio || null, song:m.song||null,weather:m.weather||null,effect:m.effect||null }).select(COLS).single();
             // A retry after a lost response reuses the same id, never a second message.
             if (error?.code === '23505') {
                 const existing = await supabase.from('chat_messages').select(COLS).eq('id', m.id).single();
@@ -238,6 +246,13 @@ export function ChatProvider({ uid, children }: { uid: string; children: React.R
             const m:ChatMsg={id,sender_id:uid,recipient_id:partner.current??'',body:'',sticker:null,gif_id:null,audio,reply_to:replyTo,reactions:{},created_at:new Date().toISOString(),seen_at:null,edited_at:null,images:[],state:'sending'};
             pendingAudio.current.set(id,blob);setMessages(prev=>[...prev,m].sort(byTime));void sendWithVoice(m,blob);
         },
+        sendViewOnce: blob => {
+            const id = crypto.randomUUID();
+            const m: ChatMsg = { id, sender_id: uid, recipient_id: partner.current ?? '', body: '', sticker: null, gif_id: null, reply_to: null, reactions: {}, created_at: new Date().toISOString(), seen_at: null, edited_at: null, images: [], view_once: true, state: 'sending' };
+            pendingVO.current.set(id, blob);
+            setMessages(prev => [...prev, m].sort(byTime));
+            void sendWithViewOnce(m, blob);
+        },
         sendImages: (files, body, replyTo = null) => {
             const blobs = files.slice(0, 3);
             if (!blobs.length) return;
@@ -253,10 +268,11 @@ export function ChatProvider({ uid, children }: { uid: string; children: React.R
             const m = list.current.find(x => x.id === id); if (!m) return;
             setMessages(prev => prev.map(x => x.id === id ? { ...x, state: 'sending' } : x));
             const voiceBlob=pendingAudio.current.get(id);if(voiceBlob){void sendWithVoice(m,voiceBlob);return;}
+            const vo = pendingVO.current.get(id); if (vo) { void sendWithViewOnce(m, vo); return; }
             const blobs = pending.current.get(id);
             if (blobs) void sendWithPhotos(m, blobs); else insert(m);
         },
-        discard: id => { const m=list.current.find(x=>x.id===id);if(m?.audio)void supabase.rpc('chat_remove_voice',{p_id:id,p_path:m.audio.path});pendingAudio.current.delete(id);pending.current.delete(id); setMessages(prev => prev.filter(m => m.id !== id)); },
+        discard: id => { const m=list.current.find(x=>x.id===id);if(m?.audio)void supabase.rpc('chat_remove_voice',{p_id:id,p_path:m.audio.path});pendingAudio.current.delete(id);pending.current.delete(id);pendingVO.current.delete(id); setMessages(prev => prev.filter(m => m.id !== id)); },
         deleteForMe:async id=>{const old=list.current.find(m=>m.id===id);if(!old||old.state)return false;try{const r=await supabase.rpc('chat_delete_for_me',{p_id:id});if(r.error||r.data!==true)return false;hidden.current.add(id);setMessages(prev=>dropMessage(prev,id));window.dispatchEvent(new Event('dd-chat-hidden'));return true;}catch{return false;}},
         unsend: async id => {
             const old = list.current.find(m => m.id === id);

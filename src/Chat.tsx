@@ -19,6 +19,7 @@ import type { Person } from './model';
 import { ArrowLeft, XIcon } from './icons';
 import { MAX_PHOTOS, prepareImage } from './chatImages';
 import { Thumb, Viewer } from './ChatPhotos';
+import { ViewOnceBubble, ViewOnceChip } from './ViewOnce';
 import { GifPicker, GifMedia, GifCredit, useChatGifs, type Gif } from './ChatGifs';
 import { EmojiPicker } from './EmojiPicker';
 import { quickReactions } from './reactions';
@@ -54,7 +55,7 @@ const Heart = () => <svg width="46" height="46" viewBox="0 0 24 24" fill="curren
 const Send = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2Z" /></svg>;
 
 const photoWord = (n: number) => n > 1 ? `${n} photos` : 'Photo';
-function snippet(m: ChatMsg) { if(m.gif_id)return m.body?'GIF: '+m.body.slice(0,90):'GIF'; if(isTruthDare(m.body))return 'Truth or dare challenge'; if(parseFeedReply(m.body))return 'Reply to a feed post'; if(m.effect==='blur')return 'Blurred message'; if(askQuery(m.body)!==null&&!m.images.length)return 'Question: '+askQuery(m.body); if(isOneYear(m.body)&&!m.images.length)return 'Our first year · Live timer'; if(m.images.length&&m.body.startsWith(IMAGE_CREDIT))return imageUserCaption(m.body)||photoWord(m.images.length); if(m.weather)return `Weather: ${m.weather.place} · ${Math.round(m.weather.temperature)}°C`; if(m.song)return `Song: ${m.song.title} · ${m.song.artist}`; if(m.audio)return 'Voice note'; if (m.gif_id) return 'GIF'; if (m.images.length) return m.body ? `${photoWord(m.images.length)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}` : photoWord(m.images.length); return m.sticker ? `Sticker: ${stickerName(m.sticker)}` : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body; }
+function snippet(m: ChatMsg) { if(m.view_once)return 'Photo'; if(m.gif_id)return m.body?'GIF: '+m.body.slice(0,90):'GIF'; if(isTruthDare(m.body))return 'Truth or dare challenge'; if(parseFeedReply(m.body))return 'Reply to a feed post'; if(m.effect==='blur')return 'Blurred message'; if(askQuery(m.body)!==null&&!m.images.length)return 'Question: '+askQuery(m.body); if(isOneYear(m.body)&&!m.images.length)return 'Our first year · Live timer'; if(m.images.length&&m.body.startsWith(IMAGE_CREDIT))return imageUserCaption(m.body)||photoWord(m.images.length); if(m.weather)return `Weather: ${m.weather.place} · ${Math.round(m.weather.temperature)}°C`; if(m.song)return `Song: ${m.song.title} · ${m.song.artist}`; if(m.audio)return 'Voice note'; if (m.gif_id) return 'GIF'; if (m.images.length) return m.body ? `${photoWord(m.images.length)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}` : photoWord(m.images.length); return m.sticker ? `Sticker: ${stickerName(m.sticker)}` : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body; }
 
 function Row({ arrive, m, mine, partner, original, selected, onSelect, onTap, onOpen, onPhoto, onReply, onJump, onMore, gif, gifError, retryGif, flash, lastMine }: {
     arrive: boolean; gif?: Gif | null; gifError: string; retryGif: () => void;
@@ -170,6 +171,7 @@ function Row({ arrive, m, mine, partner, original, selected, onSelect, onTap, on
             {m.song && <SongCard song={m.song}/>}
             {m.audio && (m.state?<span className="dd-chat-text">🎙 Voice note · {Math.round(m.audio.duration)}s</span>:<VoicePlayer voice={m.audio} onLike={()=>{if(voiceLiked.current)return;voiceLiked.current=true;chat.react(m.id,'❤️');setHeartPop(n=>n+1);window.clearTimeout(heartTimer.current);heartTimer.current=window.setTimeout(()=>setHeartPop(0),600);}}/>)}
             {parseFeedReply(m.body)&&<Link className="dd-chat-feed-link" to={`/?post=${parseFeedReply(m.body)!.id}`}>📷 Shared moment<small>Open private feed post</small></Link>}
+            {m.view_once&&<ViewOnceBubble m={m} mine={mine} uid={chat.uid} sending={m.state === 'sending'}/>}
             {m.images.length > 0 && <div className={`dd-chat-photos n${m.images.length}`}>{m.images.map((p, i) => <Thumb key={p} path={p} index={i} total={m.images.length} sending={m.state === 'sending'} onOpen={k => { if (Date.now() - noClick.current > 600) onPhoto(m.images, k); }} />)}{m.body.startsWith(IMAGE_CREDIT)&&imageNeedsCredit(m.body)&&<ImageCreditInfo body={m.body}/>}</div>}
             {m.gif_id && <div className="dd-chat-gif">{gif ? <><GifMedia gif={gif}/><GifCredit gif={gif}/></> : <div className="dd-gif-placeholder">{gif === null ? 'GIF is unavailable.' : gifError || 'Loading GIF...'}{gifError && <button type="button" onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();retryGif();}}>Retry GIF</button>}</div>}</div>}
             {sticker ? <img className="dd-chat-sticker" src={art(m.sticker!)} alt={stickerName(m.sticker!)} width="128" height="128" draggable={false} />
@@ -239,7 +241,8 @@ export function ChatView({ partner }: { partner: Person }) {
     const fileInput = useRef<HTMLInputElement>(null);
     const noteTimer = useRef<number>();
     const say = (t: string) => { setNote(t); window.clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => setNote(''), 3200); };
-    const clearStaged = () => setStaged(prev => { prev.forEach(x => URL.revokeObjectURL(x.url)); return []; });
+    const [viewOnce, setViewOnce] = useState(false);
+    const clearStaged = () => { setViewOnce(false); setStaged(prev => { prev.forEach(x => URL.revokeObjectURL(x.url)); return []; }); };
     useEffect(() => () => window.clearTimeout(noteTimer.current), []);
     const pick = async (list: FileList | null) => {
         const files = Array.from(list ?? []);
@@ -402,7 +405,9 @@ export function ChatView({ partner }: { partner: Person }) {
         }
         setNote('');
         if (staged.length && !editing) {
-            chat.sendImages(staged.map(x => x.blob), text, replyTo); chat.typing(false);
+            if (viewOnce) { staged.forEach(x => chat.sendViewOnce(x.blob)); if (text.trim()) chat.send(text, null, replyTo); }
+            else chat.sendImages(staged.map(x => x.blob), text, replyTo);
+            chat.typing(false);
             clearStaged(); setText(''); setReplyTo(null); stick.current = true;
             requestAnimationFrame(() => { grow(); input.current?.focus(); });
             return;
@@ -483,6 +488,7 @@ export function ChatView({ partner }: { partner: Person }) {
             {replyTo && <div className="dd-chat-replybar"><Reply /><div><strong>Replying to {original ? (original.sender_id === chat.uid ? 'yourself' : partner.name) : 'message'}</strong><span>{original ? snippet(original) : 'Original message is not available'}</span></div>
                 <button type="button" onPointerDown={e => e.preventDefault()} onClick={() => setReplyTo(null)} aria-label="Cancel reply"><XIcon size={16} /></button></div>}
             {staged.length > 0 && <div className="dd-chat-staged" aria-label="Photos to send">{staged.map((x, i) => <div key={x.id} className="dd-chat-staged-item"><img src={x.url} alt={`Photo ${i + 1} to send`} draggable={false} /><button type="button" onPointerDown={e => e.preventDefault()} onClick={() => setStaged(prev => { URL.revokeObjectURL(x.url); return prev.filter(y => y.id !== x.id); })} aria-label={`Remove photo ${i + 1}`}><XIcon size={14} /></button></div>)}<span>{staged.length}/{MAX_PHOTOS}</span></div>}
+            {staged.length > 0 && !editing && <div className="dd-vo-chip-row"><ViewOnceChip on={viewOnce} onChange={setViewOnce}/>{viewOnce && <small>{staged.length > 1 ? 'Each photo is sent on its own. ' : ''}Only the app can open it, once.{text.trim() ? ' Your text is sent as a separate message.' : ''}</small>}</div>}
             {!editing&&!staged.length&&askQuery(text)!==null&&<p className="dd-chat-note">Daily question · Type /ask your question (max 300 characters). One per person per IST day. Answers are final.</p>}
             {translationUndo&&text===translationUndo.after&&<div className="dd-translate-undo" role="status"><span>Translated & polished · Check before sending</span><button type="button" onClick={()=>{setText(translationUndo.before);setTranslationUndo(null);requestAnimationFrame(()=>{grow();input.current?.focus();});}}>Undo translation</button></div>}
             {!editing&&!staged.length&&!recording&&!profileOpen&&!trayOpen&&!sendOptions&&ddai===null&&!translation&&truthDareQuery(text)===null&&text.startsWith('/')&&<SlashCommands uid={chat.uid} value={text} onPick={value=>{setText(value);chat.typing(truthDareQuery(value)===null&&ddaiQuery(value)===null);requestAnimationFrame(()=>{grow();input.current?.focus();input.current?.setSelectionRange(value.length,value.length);});}}/>}
