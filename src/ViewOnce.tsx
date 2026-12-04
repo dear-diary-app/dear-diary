@@ -12,9 +12,9 @@ const NOTE:Record<string,string>={
  lost:'The photo could not load and cannot be opened again.',
  opened:'This photo was already opened.'};
 
-/** Sender option shown under the staged photos. */
+/** Sender toggle at the right of the staged photos: a circled 1, like Instagram. Off = dashed outline, on = filled. */
 export function ViewOnceChip({on,onChange}:{on:boolean;onChange:(v:boolean)=>void}){
- return <button type="button" className={`dd-vo-chip${on?' is-on':''}`} aria-pressed={on} onPointerDown={e=>e.preventDefault()} onClick={()=>onChange(!on)}><Eye/>1 bar dekha jabe</button>;
+ return <button type="button" className={`dd-vo-one${on?' is-on':''}`} aria-pressed={on} aria-label="View once" title="View once" onPointerDown={e=>e.preventDefault()} onClick={()=>onChange(!on)}><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill={on?'currentColor':'none'} stroke="currentColor" strokeWidth="1.8" strokeDasharray={on?undefined:'3.6 3'}/><path d="M11 9.8 13.4 8.2V17.8" fill="none" stroke={on?'var(--dd-vo-on-ink,#fff)':'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg></button>;
 }
 
 /** Bubble in chat. Recipient on web: only "Photo", never opens. */

@@ -86,9 +86,9 @@ for(const native of [false,true]){
   const mineBefore=calls.open;await p.locator('.dd-vo-bubble').last().click({force:true}).catch(()=>{});assert.equal(calls.open,mineBefore);
   // sending flow
   await p.locator('input[type=file]').first().setInputFiles({name:'a.jpg',mimeType:'image/jpeg',buffer:jpegBytes});
-  await p.locator('.dd-vo-chip').waitFor();
+  await p.locator('.dd-vo-one').waitFor();assert.equal(await p.getByRole('button',{name:'View once',exact:true}).count(),1);assert.equal(await p.locator('.dd-vo-one').innerText(),'');
   await p.screenshot({path:'/tmp/vo-chip-off.png'});
-  await p.locator('.dd-vo-chip').click();await p.waitForTimeout(150);
+  await p.locator('.dd-vo-one').click();await p.waitForTimeout(150);
   await p.screenshot({path:'/tmp/vo-chip-on.png'});
   await p.getByRole('button',{name:'Send message'}).click();await p.waitForTimeout(900);
   assert.equal(calls.upload.length,1,'photo went to the private store');
