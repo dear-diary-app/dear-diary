@@ -2200,6 +2200,7 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 /* Phone/tablet chat: custom wallpaper fills the whole screen; header and message bar are frosted over it. */
 .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]{background:linear-gradient(var(--chat-photo-shade,#ffffff35),var(--chat-photo-shade,#ffffff35)),var(--chat-wallpaper);background-size:cover;background-position:center}
 .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg] .dd-chat-list{background:none}
-.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>:is(.dd-chat-head,.dd-chat-compose)::before{content:'';position:absolute;left:0;right:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-head::before{top:-120px;bottom:0;background:color-mix(in srgb,var(--dd-bg-top,#fdf9f4) 72%,transparent)}
-.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-compose::before{top:0;bottom:-120px;background:color-mix(in srgb,var(--dd-bg-bottom,#f8ede2) 72%,transparent)}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>:is(.dd-chat-head,.dd-chat-compose)::before{content:'';position:absolute;left:0;right:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-head::before{top:-120px;bottom:0;background:color-mix(in srgb,var(--dd-bg-top,#fdf9f4) 16%,transparent)}
+.dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>.dd-chat-compose::before{top:0;bottom:-120px;background:color-mix(in srgb,var(--dd-bg-bottom,#f8ede2) 16%,transparent)}
+.dd-app.dd-app.dd-app .dd-with-nav:not(.dd-desktop) .dd-chat[data-chat-bg]>:is(.dd-chat-head,.dd-chat-compose){background:none}
