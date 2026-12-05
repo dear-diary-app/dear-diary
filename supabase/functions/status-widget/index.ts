@@ -11,6 +11,6 @@ Deno.serve(async req=>{
   const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const r=await db.rpc('status_widget_call',{p_token:token,p_status:d.action==='set'?d.status:null});
   if(r.error||!r.data?.ok)return out({ok:false},/Too fast/.test(r.error?.message||'')?429:403);
-  return out({ok:true,me:r.data.me,friend:r.data.friend,friendName:r.data.friendName});
+  return out({ok:true,me:r.data.me,friend:r.data.friend});
  }catch{return out({ok:false},503);}
 });

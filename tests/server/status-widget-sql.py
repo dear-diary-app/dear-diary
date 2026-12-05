@@ -11,6 +11,8 @@ create role anon nologin;create role authenticated nologin;create role service_r
 create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid()returns uuid language sql stable as $$select nullif(current_setting('request.uid',true),'')::uuid$$;
 create table public.profiles(id uuid primary key references auth.users(id),display_name text);
+create schema vault;create table vault.decrypted_secrets(name text,decrypted_secret text);create schema net;create table net.calls(url text,headers jsonb,body jsonb);
+create function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds int)returns int language sql as $$insert into net.calls values(url,headers,body);select 1$$;
 create function public.friend_id(of_user uuid)returns uuid language sql stable as $$select case of_user when '{A}'::uuid then '{B}'::uuid when '{B}'::uuid then '{A}'::uuid end$$;
 create table public.chat_status(user_id uuid primary key references public.profiles(id),status text not null default '',updated_at timestamptz not null default now(),log int not null default 0);
 create table public.status_updates_seen(user_id uuid,old text,new text);
@@ -45,7 +47,7 @@ check('clients cannot read device table',err(ka,"select * from status_widget_dev
 check('clients cannot call the widget function',err(ka,"select status_widget_call(%s,null)",(TA,)) is not None)
 def call(t,s=None):
     cur.execute("set role service_role");cur.execute("select status_widget_call(%s,%s)",(t,s));r=cur.fetchone()[0];cur.execute("reset role");return r
-r=call(TA);check('read: empty statuses, friend name trimmed to 24',r=={'ok':True,'me':'','friend':'','friendName':'Aruba Long Name Long Nam'},r)
+r=call(TA);check('read: empty statuses and no names at all',r=={'ok':True,'me':'','friend':''},r)
 r=call(TA,'Busy');check('set own Busy; own shown, friend untouched',r['me']=='Busy' and r['friend']=='',r)
 cur.execute("select user_id,status from chat_status");check('only the owner row changed',cur.fetchall()==[(A,'Busy')])
 import time;time.sleep(2.1)
@@ -55,9 +57,10 @@ time.sleep(2.1);call(TA,'Free');cur.execute("select old,new from status_updates_
 for bad in ['Studying','free','Busy ','','Hello','Free; drop table x']:
     time.sleep(0.0);cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,%s)",(TA,bad));cur.execute("reset role");check('rejects '+repr(bad),e is not None and 'Invalid' in e,e)
 time.sleep(2.1);call(TA,'Busy');cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,'Free')",(TA,));cur.execute("reset role");check('rapid second change refused',e is not None and 'Too fast' in e,e)
-cur.execute("update chat_status set status='thinking about our trip' where user_id=%s",(B,));time.sleep(2.1);r=call(TA)
-check('a custom note never reaches the widget',r['friend']=='Custom status',r)
-cur.execute("update chat_status set status='  FREE ' where user_id=%s",(B,));r=call(TA);check('preset names match case-insensitively and come back clean',r['friend']=='Free',r)
+cur.execute("update chat_status set status=%s where user_id=%s",('thinking about our trip',B));time.sleep(2.1);r=call(TA)
+check("a custom status the person wrote is shown as written",r['friend']=='thinking about our trip',r)
+cur.execute("update chat_status set status=%s where user_id=%s",('a\tb\nc'+'x'*80,B));r=call(TA);check('control characters removed, 60 characters max',r['friend'].startswith('a b c')and len(r['friend'])==60 and '\t' not in r['friend'],r)
+cur.execute("update chat_status set status='  FREE ' where user_id=%s",(B,));r=call(TA);check('text is trimmed',r['friend']=='FREE',r)
 cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,null)",(tok(),));cur.execute("reset role");check('unknown token refused',e is not None)
 cur.execute("update status_widget_devices set expires_at=now()-interval '1 second' where token_hash=%s",(hashlib.sha256(TA.encode()).hexdigest(),))
 cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,null)",(TA,));cur.execute("reset role");check('expired token refused',e is not None)
@@ -67,4 +70,13 @@ cur.execute("select count(*) from status_widget_devices");check("friend's device
 cur.execute("delete from public.profiles where id=%s",(C,))
 for i in range(10):cur.execute("insert into status_widget_devices(token_hash,user_id)values(%s,%s)",(tok()[:64],B))
 check('device limit enforced',err(kb,"select status_widget_enable(%s)",(tok()[:64],)) is not None)
+# real-time refresh trigger
+cur.execute("delete from net.calls");cur.execute("insert into vault.decrypted_secrets values('diary_push_cron','s3cret')")
+cur.execute("insert into status_widget_devices(token_hash,user_id)values(%s,%s)",(tok()[:64],B))
+cur.execute("update chat_status set status='Away now' where user_id=%s",(A,));cur.execute("select url,headers->>'x-diary-cron',body->>'user_id' from net.calls")
+check("a change by A signals the widget service (B has a widget)",cur.fetchall()==[('https://etkjcywiaiiphsrthxqe.supabase.co/functions/v1/status-widget-push','s3cret',A)])
+cur.execute("delete from net.calls");cur.execute("update chat_status set status='Away now' where user_id=%s",(A,));cur.execute("select count(*) from net.calls");check('an unchanged status sends nothing',cur.fetchone()[0]==0)
+cur.execute("delete from status_widget_devices");cur.execute("update chat_status set status='Free' where user_id=%s",(A,));cur.execute("select count(*) from net.calls");check('nobody has a widget: nobody is woken',cur.fetchone()[0]==0)
+cur.execute("insert into status_widget_devices(token_hash,user_id)values(%s,%s)",(tok()[:64],A));cur.execute("insert into chat_status(user_id,status)values(%s,'Free') on conflict(user_id) do update set status=excluded.status",(B,));cur.execute("select count(*) from net.calls");check('first-ever status (insert) also signals',cur.fetchone()[0]==1)
+cur.execute("drop table net.calls cascade") ;check('a failing push call never blocks a status change',err(cur,"update chat_status set status='Working' where user_id=%s",(A,)) is None)
 print('ALL',ok,'PASSED')
