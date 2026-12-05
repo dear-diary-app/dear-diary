@@ -1,5 +1,5 @@
 {
- "code": 33,
- "version": "2.22",
- "notes": "Home screen status widget (new)\nTurn it on in Settings, under Home screen status widget. It adds a small widget, 3 cells wide and 1 tall by default, that you can make wider. One tap sets your own status to Free, Busy or Working without opening the app. It also shows your friend's status next to \"You\" and \"Friend\". It shows only the status text, never names, diary or chat. When either of you changes status it usually updates within seconds. It needs notifications on, and battery saving can delay it. It also refreshes when you open the app and about every 30 minutes. Sign out, account switch or Friend mode removes it from the device.\n\nView once photos\nPhotos you unsend before they are opened are now removed from storage within about a minute, automatically.\n\nInstall over the existing app without uninstalling or clearing data."
+ "code": 34,
+ "version": "2.23",
+ "notes": "Home screen status widget: your own buttons (new)\nIn Settings, under Home screen status widget, you can now choose your own buttons instead of Free, Busy and Working. Fill at least 10 of 12 slots, each 1 to 8 letters and all different. Free, Busy and Working stay as the starting buttons, and there is a reset to bring them back.\nThe widget shows 3 buttons at a time. Tap the arrow button to flip to the next 3, then it wraps back to the first. A tap can only set one of your own buttons.\nBoth of your phones need this update, because the old widget only knows the three fixed words and stops working once a button is renamed.\n\nInstall over the existing app without uninstalling or clearing data."
 }
