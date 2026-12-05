@@ -1,0 +1,70 @@
+# Runs supabase/migrations/0092_status_widget.sql against a real PostgreSQL (pgserver) with a minimal stub of what it depends on.
+# pip install pgserver psycopg2-binary ; python3 tests/server/status-widget-sql.py
+import pgserver,psycopg2,tempfile,pathlib,uuid,sys,hashlib
+srv=pgserver.get_server(tempfile.mkdtemp());uri=srv.get_uri()
+def conn():
+    c=psycopg2.connect(uri);c.autocommit=True;return c
+A,B,C=str(uuid.uuid4()),str(uuid.uuid4()),str(uuid.uuid4())
+root=conn();cur=root.cursor()
+cur.execute(f"""
+create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;
+create schema auth;create table auth.users(id uuid primary key);
+create function auth.uid()returns uuid language sql stable as $$select nullif(current_setting('request.uid',true),'')::uuid$$;
+create table public.profiles(id uuid primary key references auth.users(id),display_name text);
+create function public.friend_id(of_user uuid)returns uuid language sql stable as $$select case of_user when '{A}'::uuid then '{B}'::uuid when '{B}'::uuid then '{A}'::uuid end$$;
+create table public.chat_status(user_id uuid primary key references public.profiles(id),status text not null default '',updated_at timestamptz not null default now(),log int not null default 0);
+create table public.status_updates_seen(user_id uuid,old text,new text);
+create function public.t() returns trigger language plpgsql as $$begin insert into public.status_updates_seen values(new.user_id,old.status,new.status);return new;end$$;
+create trigger t after update on public.chat_status for each row execute function public.t();
+grant usage on schema public,auth to anon,authenticated,service_role;grant all on all tables in schema public to service_role;
+grant execute on function public.friend_id(uuid)to authenticated,service_role;grant execute on function auth.uid()to authenticated,anon,service_role;
+insert into auth.users values('{A}'),('{B}'),('{C}');insert into public.profiles values('{A}','Joydeep'),('{B}','Aruba Long Name Long Name Long Name'),('{C}','Stranger');
+""")
+cur.execute(pathlib.Path('supabase/migrations/0092_status_widget.sql').read_text())
+ok=0
+def check(n,c,d=''):
+    global ok
+    if not c:print('FAIL',n,d);sys.exit(1)
+    print('PASS',n);ok+=1
+def as_user(uid,role='authenticated'):
+    c=conn();k=c.cursor();k.execute(f"set role {role}")
+    if uid:k.execute("select set_config('request.uid',%s,false)",(uid,))
+    return k
+def err(k,sql,a=None):
+    try:k.execute(sql,a);return None
+    except Exception as e:return str(e).split('\n')[0]
+tok=lambda:uuid.uuid4().hex+uuid.uuid4().hex
+TA,TB,TC=tok(),tok(),tok()
+ka=as_user(A);kb=as_user(B);kc=as_user(C);anon=as_user(None,'anon')
+check('anon cannot enable',err(anon,"select status_widget_enable(%s)",(TA,)) is not None)
+check('user without a friend cannot enable',err(kc,"select status_widget_enable(%s)",(TC,)) is not None)
+check('bad token shape refused',err(ka,"select status_widget_enable('abc')") is not None)
+check('owner enables',err(ka,"select status_widget_enable(%s)",(TA,)) is None);check('friend enables own',err(kb,"select status_widget_enable(%s)",(TB,)) is None)
+cur.execute("select count(*) from status_widget_devices where token_hash=%s",(TA,));check('raw token is never stored',cur.fetchone()[0]==0)
+check('clients cannot read device table',err(ka,"select * from status_widget_devices") is not None)
+check('clients cannot call the widget function',err(ka,"select status_widget_call(%s,null)",(TA,)) is not None)
+def call(t,s=None):
+    cur.execute("set role service_role");cur.execute("select status_widget_call(%s,%s)",(t,s));r=cur.fetchone()[0];cur.execute("reset role");return r
+r=call(TA);check('read: empty statuses, friend name trimmed to 24',r=={'ok':True,'me':'','friend':'','friendName':'Aruba Long Name Long Nam'},r)
+r=call(TA,'Busy');check('set own Busy; own shown, friend untouched',r['me']=='Busy' and r['friend']=='',r)
+cur.execute("select user_id,status from chat_status");check('only the owner row changed',cur.fetchall()==[(A,'Busy')])
+import time;time.sleep(2.1)
+r=call(TB,'Working');check("friend sets hers; sees Joydeep's Busy",r['me']=='Working' and r['friend']=='Busy',r)
+time.sleep(2.1);r=call(TA);check("owner sees friend's Working",r['friend']=='Working',r)
+time.sleep(2.1);call(TA,'Free');cur.execute("select old,new from status_updates_seen where user_id=%s order by ctid desc limit 1",(A,));check('goes through UPDATE so the Free alert trigger sees old and new',cur.fetchone()==('Busy','Free'))
+for bad in ['Studying','free','Busy ','','Hello','Free; drop table x']:
+    time.sleep(0.0);cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,%s)",(TA,bad));cur.execute("reset role");check('rejects '+repr(bad),e is not None and 'Invalid' in e,e)
+time.sleep(2.1);call(TA,'Busy');cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,'Free')",(TA,));cur.execute("reset role");check('rapid second change refused',e is not None and 'Too fast' in e,e)
+cur.execute("update chat_status set status='thinking about our trip' where user_id=%s",(B,));time.sleep(2.1);r=call(TA)
+check('a custom note never reaches the widget',r['friend']=='Custom status',r)
+cur.execute("update chat_status set status='  FREE ' where user_id=%s",(B,));r=call(TA);check('preset names match case-insensitively and come back clean',r['friend']=='Free',r)
+cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,null)",(tok(),));cur.execute("reset role");check('unknown token refused',e is not None)
+cur.execute("update status_widget_devices set expires_at=now()-interval '1 second' where token_hash=%s",(hashlib.sha256(TA.encode()).hexdigest(),))
+cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,null)",(TA,));cur.execute("reset role");check('expired token refused',e is not None)
+r=call(TB);cur.execute("select expires_at>now()+interval '89 days' from status_widget_devices where token_hash=%s",(hashlib.sha256(TB.encode()).hexdigest(),));check('use renews the 90 day window',cur.fetchone()[0])
+check('disable revokes only own devices',err(ka,"select status_widget_disable()") is None)
+cur.execute("select count(*) from status_widget_devices");check("friend's device remains",cur.fetchone()[0]==1)
+cur.execute("delete from public.profiles where id=%s",(C,))
+for i in range(10):cur.execute("insert into status_widget_devices(token_hash,user_id)values(%s,%s)",(tok()[:64],B))
+check('device limit enforced',err(kb,"select status_widget_enable(%s)",(tok()[:64],)) is not None)
+print('ALL',ok,'PASSED')

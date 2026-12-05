@@ -1,6 +1,6 @@
 import './DiaryHub.css';
 import{ReelsNavPreference}from'./ReelsNavPreference';
-import{ReelQuickShare}from'./ReelQuickShare';
+import{ReelQuickShare}from'./ReelQuickShare';import{StatusWidgetSetting}from'./StatusWidgetSetting';
 import{friendModeOn}from'./friendPrivacy';
 import{FriendModeSettings}from'./FriendMode';
 import{AndroidUnlock,nativeUnlockAvailable,deviceUnlockAllowed,enrollAndroidUnlock}from'./AndroidUnlock';
@@ -952,6 +952,7 @@ export function Settings() {
                 <DiaryInstall />
                 <ReelsNavPreference />
                 <ReelQuickShare />
+                <StatusWidgetSetting />
 
                 <Link className="dd-menu-card" to="/settings/how-to-use">
                     <span className="dd-menu-icon"><BookOpen /></span>
