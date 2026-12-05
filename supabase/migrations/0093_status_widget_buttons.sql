@@ -1,6 +1,6 @@
--- Customizable widget buttons. Each person defines their own 3 short labels (1 to 8 characters, defaults Free, Busy, Working).
--- A widget tap can only set a status that is one of that person's own 3 labels. Names and other content never involved.
-create table public.status_widget_buttons(user_id uuid primary key references public.profiles(id)on delete cascade,labels text[]not null check(cardinality(labels)=3));
+-- Customizable widget buttons. Each person defines their own short labels (up to 12 slots, 1 to 8 characters each, at least 10 filled; defaults Free, Busy, Working).
+-- A widget tap can only set a status that is one of that person's own labels. Names and other content never involved.
+create table public.status_widget_buttons(user_id uuid primary key references public.profiles(id)on delete cascade,labels text[]not null check(cardinality(labels)between 3 and 12));
 alter table public.status_widget_buttons enable row level security;
 revoke all on public.status_widget_buttons from public,anon,authenticated;
 
@@ -8,13 +8,16 @@ create function public.status_widget_get_buttons()returns text[] language sql st
  select coalesce((select labels from public.status_widget_buttons where user_id=auth.uid()),array['Free','Busy','Working'])$$;
 create function public.status_widget_set_buttons(p text[])returns text[] language plpgsql security definer set search_path=public as $$declare who uuid:=auth.uid();clean text[]:=array[]::text[];x text;begin
  if who is null then raise insufficient_privilege;end if;
- if p is null or cardinality(p)<>3 then raise exception 'Three labels needed';end if;
+ if p is null or cardinality(p)<1 or cardinality(p)>12 then raise exception 'Up to 12 labels';end if;
  foreach x in array p loop
-  if x is null or x~'[[:cntrl:]]' then raise exception 'Invalid label';end if;
-  x:=btrim(x);if char_length(x)<1 or char_length(x)>8 then raise exception 'Labels are 1 to 8 characters';end if;
+  if x is null then continue;end if;
+  if x~'[[:cntrl:]]' then raise exception 'Invalid label';end if;
+  x:=btrim(x);if x='' then continue;end if;
+  if char_length(x)>8 then raise exception 'Labels are 1 to 8 characters';end if;
   clean:=clean||x;
  end loop;
- if(select count(distinct lower(c))from unnest(clean)c)<>3 then raise exception 'Labels must be different';end if;
+ if(select count(distinct lower(c))from unnest(clean)c)<>cardinality(clean)then raise exception 'Labels must be different';end if;
+ if clean<>array['Free','Busy','Working']and cardinality(clean)<10 then raise exception 'Fill at least 10 labels';end if;
  insert into public.status_widget_buttons(user_id,labels)values(who,clean)on conflict(user_id)do update set labels=excluded.labels;
  return clean;end$$;
 revoke all on function public.status_widget_get_buttons(),public.status_widget_set_buttons(text[])from public,anon;

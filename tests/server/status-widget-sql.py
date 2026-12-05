@@ -84,25 +84,31 @@ cur.execute("drop table net.calls cascade") ;check('a failing push call never bl
 cur.execute("delete from status_widget_devices");TA2,TB2=tok(),tok()
 check('A enables again',err(ka,"select status_widget_enable(%s)",(TA2,)) is None);check('B enables again',err(kb,"select status_widget_enable(%s)",(TB2,)) is None)
 ka.execute("select status_widget_get_buttons()");check('defaults are Free, Busy, Working',ka.fetchone()[0]==['Free','Busy','Working'])
-check('anon cannot set buttons',err(anon,"select status_widget_set_buttons(array['a','b','c'])") is not None)
-for bad,why in [("array['a','b']",'only two'),("array['a','b','c','d']",'four'),("array['a','','c']",'empty'),("array['a','   ','c']",'blank'),("array['a','b','123456789']",'9 characters'),("array['a','A','c']",'duplicate ignoring case'),("array['a',null,'c']",'null'),("array['a','b'||chr(9),'c']",'control character'),("array['a','b'||chr(10),'c']",'newline')]:
+T10=['Home','Class','Out','Gym','Sleep','Eating','Bus','Study','Movie','Gaming']
+def arr(x):return "array["+",".join("null" if v is None else "'"+v+"'" for v in x)+"]"
+check('anon cannot set buttons',err(anon,"select status_widget_set_buttons("+arr(T10)+")") is not None)
+bads=[(arr(['a','b','c']),'only 3 custom'),(arr(T10[:9]),'nine labels'),(arr(T10+['Extra','More','x']),'thirteen slots'),(arr(T10[:9]+['123456789']),'9 characters'),(arr(T10[:9]+['home']),'duplicate ignoring case'),(arr(T10[:9]+['a'+chr(9)]),'control character'),(arr(T10[:9]+['a'+chr(10)]),'newline'),(arr(T10[:8]+[None,'   ']),'blanks and nulls do not count'),('null','null array'),("array[]::text[]",'empty array')]
+for bad,why in bads:
     check('rejects '+why,err(ka,"select status_widget_set_buttons("+bad+")") is not None)
-ka.execute("select status_widget_set_buttons(array['  Home ','Class','Out'])");check('labels are trimmed and saved',ka.fetchone()[0]==['Home','Class','Out'])
-ka.execute("select status_widget_get_buttons()");check('A reads her own labels',ka.fetchone()[0]==['Home','Class','Out'])
+ka.execute("select status_widget_set_buttons("+arr(['  Home ','Class',None,'Out','Gym','','Sleep','Eating','Bus','Study','Movie','Gaming'])+")");check('labels trimmed, blanks skipped, saved in order',ka.fetchone()[0]==T10)
+ka.execute("select status_widget_get_buttons()");check('A reads her own labels',ka.fetchone()[0]==T10)
 kb.execute("select status_widget_get_buttons()");check("B's labels stay the defaults (own rows only)",kb.fetchone()[0]==['Free','Busy','Working'])
-check('8 characters accepted',err(ka,"select status_widget_set_buttons(array['12345678','Class','Out'])") is None);err(ka,"select status_widget_set_buttons(array['Home','Class','Out'])")
+check('12 labels of 8 characters accepted',err(ka,"select status_widget_set_buttons("+arr(['12345678']+['L%d'%k for k in range(11)])+")") is None)
+check('back to the 10',err(ka,"select status_widget_set_buttons("+arr(T10)+")") is None)
 cur.execute("set role service_role");cur.execute("select status_widget_call(%s,null)",(TA2,));r=cur.fetchone()[0];cur.execute("reset role")
-check('the widget read returns the owner labels',r['buttons']==['Home','Class','Out'],r)
+check('the widget read returns the owner labels',r['buttons']==T10,r)
 cur.execute("update status_widget_devices set last_set_at=null")
 time.sleep(0.1)
-for bad in ['Free','Busy','home','Home ','Hello']:
+for bad in ['Free','Busy','Working','home','Home ','Hello','Gaming ']:
     cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,%s)",(TA2,bad));cur.execute("reset role");check('A tap with undefined status refused: '+repr(bad),e is not None and 'Invalid' in e,e)
 r=call(TA2,'Class');check('A tap with her own label sets it',r['me']=='Class',r)
+cur.execute("update status_widget_devices set last_set_at=null");r=call(TA2,'Gaming');check('A tap on her 10th label sets it',r['me']=='Gaming',r)
+cur.execute("update status_widget_devices set last_set_at=null");r=call(TA2,'Class')
 cur.execute("select status from chat_status where user_id=%s",(A,));check('stored exactly',cur.fetchone()[0]=='Class')
 cur.execute("update status_widget_devices set last_set_at=null")
 cur.execute("set role service_role");e=err(cur,"select status_widget_call(%s,'Home')",(TB2,));cur.execute("reset role");check("B cannot use A's label",e is not None and 'Invalid' in e,e)
 r=call(TB2,'Busy');check('B still uses defaults',r['me']=='Busy' and r['friend']=='Class',r)
-cur.execute("update status_widget_devices set last_set_at=null");r=call(TA2,'Home');ka.execute("select status_widget_set_buttons(array['Free','Busy','Working'])")
+cur.execute("update status_widget_devices set last_set_at=null");r=call(TA2,'Home');ka.execute("select status_widget_set_buttons(array['Free','Busy','Working'])");ka.execute('select status_widget_get_buttons()');check('reset to defaults allowed',ka.fetchone()[0]==['Free','Busy','Working'])
 cur.execute("update status_widget_devices set last_set_at=null");r=call(TA2,'Free');check('renaming back to Free works (Free alert path unchanged)',r['me']=='Free',r)
-kb.execute("select status_widget_set_buttons(array['x','y','z'])");cur.execute("delete from chat_status where user_id=%s",(B,));cur.execute("delete from public.profiles where id=%s",(B,));cur.execute("select count(*) from status_widget_buttons where user_id=%s",(B,));check('labels removed with the account',cur.fetchone()[0]==0)
+kb.execute("select status_widget_set_buttons("+arr(['x%d'%k for k in range(10)])+")");cur.execute("delete from chat_status where user_id=%s",(B,));cur.execute("delete from public.profiles where id=%s",(B,));cur.execute("select count(*) from status_widget_buttons where user_id=%s",(B,));check('labels removed with the account',cur.fetchone()[0]==0)
 print('ALL',ok,'PASSED')

@@ -32,7 +32,7 @@ async function run(name,opts,shot){
  const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  const errors=[],rpcs=[];p.on('pageerror',e=>errors.push(e.message));
  await initNative(p,opts);await openApp(p,JOY);
- await p.route('**/rest/v1/rpc/status_widget_*',async r=>{const u=r.request().url();rpcs.push(u.split('/').pop());const body=r.request().postDataJSON?.()||{};if(/get_buttons/.test(u))return r.fulfill({json:opts.labels||['Free','Busy','Working']});if(/set_buttons/.test(u)){if(opts.setFails||body.p.some(x=>x.length>8))return r.fulfill({status:400,json:{message:'bad'}});opts.labels=body.p;return r.fulfill({json:body.p});}if(/enable/.test(u)){assert.match(body.p_token,/^[a-f0-9]{64}$/);}return r.fulfill(opts.rpcFails?{status:500,json:{message:'x'}}:{json:{ok:true}});});
+ await p.route('**/rest/v1/rpc/status_widget_*',async r=>{const u=r.request().url();rpcs.push(u.split('/').pop());const body=r.request().postDataJSON?.()||{};if(/get_buttons/.test(u))return r.fulfill({json:opts.labels||['Free','Busy','Working']});if(/set_buttons/.test(u)){const f=body.p.map(x=>x.trim()).filter(Boolean);if(opts.setFails||f.some(x=>x.length>8)||(f.length<10&&f.join()!=='Free,Busy,Working'))return r.fulfill({status:400,json:{message:'bad'}});opts.labels=f;return r.fulfill({json:f});}if(/enable/.test(u)){assert.match(body.p_token,/^[a-f0-9]{64}$/);}return r.fulfill(opts.rpcFails?{status:500,json:{message:'x'}}:{json:{ok:true}});});
  await p.evaluate(()=>location.hash='/settings');
  const card=p.locator('details.dd-card',{hasText:'Home screen status widget'});await card.waitFor();await card.locator('summary').click();
  const btn=card.getByRole('button').first();
@@ -61,19 +61,25 @@ t=await run('d',{rpcFails:true});await t.btn.click();await t.card.getByText('Cou
 {const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,reducedMotion:'reduce'});await openApp(p,JOY);await p.evaluate(()=>location.hash='/settings');const card=p.locator('details.dd-card',{hasText:'Home screen status widget'});await card.waitFor();await card.locator('summary').click();await card.getByText('Needs the next Android APK').waitFor();assert.equal(await card.getByRole('button').count(),0);await p.close();}
 // button editor
 t=await run('e',{pinOk:true});await t.btn.click();await t.card.getByText('Confirm adding the widget').waitFor();
-const ins=t.card.locator('fieldset input');assert.equal(await ins.count(),3);
-await t.card.getByLabel('Button 1 label').waitFor();assert.deepEqual(await ins.evaluateAll(a=>a.map(x=>x.value)),['Free','Busy','Working']);
+const ins=t.card.locator('fieldset input');assert.equal(await ins.count(),12);
+await t.card.getByLabel('Button 1 label').waitFor();assert.deepEqual(await ins.evaluateAll(a=>a.map(x=>x.value)),['Free','Busy','Working','','','','','','','','','']);
 assert.equal(await ins.first().getAttribute('maxlength'),'8');
 const sv=t.card.getByRole('button',{name:'Save buttons'});assert.ok(await sv.isDisabled());
-await ins.nth(0).fill('Home');await ins.nth(1).fill('Class');await ins.nth(2).fill('home');
-await t.card.getByText('Use 3 different labels').waitFor();assert.ok(await sv.isDisabled());
-await ins.nth(2).fill('Out');assert.ok(await sv.isEnabled());
+const T10=['Home','Class','Out','Gym','Sleep','Eating','Bus','Study','Movie','Gaming'];
+for(let i=0;i<9;i++)await ins.nth(i).fill(T10[i]);
+await t.card.getByText('9 of 12 filled').waitFor();assert.ok(await sv.isDisabled());
+await ins.nth(9).fill('home');await t.card.getByText('10 of 12 filled').waitFor();assert.ok(await sv.isDisabled());await t.card.getByText('Labels must be different').waitFor();
+await ins.nth(9).fill(T10[9]);assert.ok(await sv.isEnabled());
+await t.card.getByLabel('Button 12 label').scrollIntoViewIfNeeded();
 await t.p.screenshot({path:process.env.SHOT_DIR+'/settings-card-editor.png'});
+await t.card.getByLabel('Button 1 label').scrollIntoViewIfNeeded();
+await t.p.screenshot({path:process.env.SHOT_DIR+'/settings-card-editor-top.png'});
 await sv.click();await t.card.getByText('Saved. The widget updates').waitFor();
 posts=await t.p.evaluate(()=>window.__posts.map(x=>x.op));assert.ok(posts.includes('status-widget-refresh'),posts.join());
-await t.p.screenshot({path:process.env.SHOT_DIR+'/settings-card-saved.png'});
+await t.card.getByText('10 of 12 filled').waitFor();
+await ins.nth(5).fill('');await t.card.getByText('9 of 12 filled').waitFor();assert.ok(await sv.isDisabled());await ins.nth(5).fill('Eating');
 await t.card.getByRole('button',{name:'Use Free, Busy, Working'}).click();await t.card.getByText('Saved.').waitFor();
-assert.deepEqual(await ins.evaluateAll(a=>a.map(x=>x.value)),['Free','Busy','Working']);assert.deepEqual(t.errors,[]);await t.p.close();
+assert.deepEqual(await ins.evaluateAll(a=>a.map(x=>x.value)),['Free','Busy','Working','','','','','','','','','']);assert.deepEqual(t.errors,[]);await t.p.close();
 // old APK without button support: no editor
 t=await run('f',{pinOk:true,noButtons:true});await t.btn.click();await t.card.getByText('Confirm adding the widget').waitFor();assert.equal(await t.card.locator('fieldset').count(),0);await t.p.close();
 console.log('status-widget browser: PASS');await b.close();

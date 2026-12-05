@@ -15,4 +15,5 @@
   <TextView android:id="@+id/sw_busy" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="3dp" android:gravity="center" android:text="Busy" android:textSize="10sp" android:maxLines="1" android:textColor="#4A3F38" android:background="@drawable/widget_btn"/>
   <TextView android:id="@+id/sw_working" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="3dp" android:gravity="center" android:text="Working" android:textSize="10sp" android:maxLines="1" android:textColor="#4A3F38" android:background="@drawable/widget_btn"/>
  </LinearLayout>
+ <TextView android:id="@+id/sw_next" android:layout_width="26dp" android:layout_height="44dp" android:layout_marginStart="3dp" android:gravity="center" android:text="&#8250;" android:textSize="20sp" android:textColor="#4A3F38" android:contentDescription="Next buttons" android:background="@drawable/widget_btn"/>
 </LinearLayout>
