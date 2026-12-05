@@ -8,7 +8,7 @@ final class StatusWidgetApi{
  /** A button label: 1 to 8 characters, no control characters, no edge spaces. The server decides whether it is one of the person's own labels. */
  static boolean label(String s){return s!=null&&s.length()>=1&&s.length()<=8&&s.equals(s.trim())&&!java.util.regex.Pattern.compile("\\p{Cntrl}").matcher(s).find();}
  /** Exactly three valid, different labels, else the defaults. */
- static String[] labels(JSONArray a){try{if(a==null||a.length()!=3)return DEFAULTS;String[] out=new String[3];for(int i=0;i<3;i++){out[i]=a.getString(i);if(!label(out[i]))return DEFAULTS;for(int j=0;j<i;j++)if(out[j].equalsIgnoreCase(out[i]))return DEFAULTS;}return out;}catch(Exception e){return DEFAULTS;}}
+ static String[] labels(JSONArray a){try{if(a==null||a.length()!=3)return DEFAULTS;String[] out=new String[3];for(int i=0;i<3;i++){if(!(a.get(i) instanceof String))return DEFAULTS;out[i]=a.getString(i);if(!label(out[i]))return DEFAULTS;for(int j=0;j<i;j++)if(out[j].equalsIgnoreCase(out[i]))return DEFAULTS;}return out;}catch(Exception e){return DEFAULTS;}}
  /** Status text only: control characters removed, trimmed, at most 60 characters. */
  static String clean(String s){if(s==null)return"";String t=s.replaceAll("[\\p{Cntrl}]"," ").trim();return t.length()>60?t.substring(0,60):t;}
  static Result parse(int code,String body){if(code!=200)return new Result(code,"","");try{JSONObject o=new JSONObject(body);if(!o.optBoolean("ok"))return new Result(403,"","");return new Result(200,clean(o.optString("me")),clean(o.optString("friend")),labels(o.optJSONArray("buttons")));}catch(Exception e){return new Result(0,"","");}}
