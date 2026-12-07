@@ -9,7 +9,7 @@ Deno.serve(async req=>{
   const d=JSON.parse(raw),token=(req.headers.get('authorization')||'').replace(/^Bearer /,'');
   if(!/^[a-f0-9]{64}$/.test(token)||(d.action!=='get'&&d.action!=='set')||(d.action==='set'&&(typeof d.status!=='string'||d.status.length<1||d.status.length>16)))return out({ok:false},400);
   const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const r=await db.rpc('status_widget_call',{p_token:token,p_status:d.action==='set'?d.status:null});
+  const r=await db.rpc('status_widget_call',{p_token:token,p_status:d.action==='set'?d.status:null,p_notify:d.action==='set'&&d.notify===true});
   if(r.error||!r.data?.ok)return out({ok:false},/Too fast/.test(r.error?.message||'')?429:403);
   return out({ok:true,me:r.data.me,friend:r.data.friend,buttons:r.data.buttons});
  }catch{return out({ok:false},503);}

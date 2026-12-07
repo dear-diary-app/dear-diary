@@ -96,9 +96,7 @@ export function ChatStatus({
     setBusy(true);
     setError("");
     const value = draft.trim();
-    const r = await supabase
-      .from("chat_status")
-      .upsert({ user_id: uid, status: value }, { onConflict: "user_id" });
+    const r = await supabase.rpc("set_own_status", { p_status: value });
     setBusy(false);
     if (r.error) {
       setError("Could not save your status. Try again.");

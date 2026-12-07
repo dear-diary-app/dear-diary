@@ -10,7 +10,7 @@ public final class DiaryMessagingService extends FirebaseMessagingService {
   Map<String,String> d=message.getData();android.content.SharedPreferences p=getSharedPreferences("push",0);
   if(p.getBoolean("friend_mode",false))return;
   if(!p.getBoolean("enabled",false)||!p.getString("uid","").equals(d.get("account_id")))return;
-  if("widget_refresh".equals(d.get("type"))){StatusWidget.sync(getApplicationContext(),null);return;}
+  if("widget_refresh".equals(d.get("type"))){StatusWidget.sync(getApplicationContext(),null,false);return;}
   try{if(d.containsKey("inbox_unread"))InboxBadge.apply(this,d.get("account_id"),Integer.parseInt(d.get("inbox_unread")),Long.parseLong(d.get("inbox_at")));}catch(Exception ignored){}
   if(MainActivity.foreground)return;
   NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);

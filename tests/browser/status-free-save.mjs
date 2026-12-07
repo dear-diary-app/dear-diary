@@ -1,0 +1,57 @@
+import{chromium}from'playwright-core';import assert from'node:assert/strict';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const JOY='11111111-1111-4111-8111-111111111111',ARU='22222222-2222-4222-8222-222222222222';
+const ago=(ms)=>new Date(Date.now()-ms).toISOString();
+async function openApp(p,uid){
+ await p.route('**/auth/v1/token**',r=>r.fulfill({json:{access_token:'synthetic-token',refresh_token:'synthetic-refresh',expires_in:36000,token_type:'bearer',user:{id:uid,aud:'authenticated',email:'synthetic@example.com'}}}));
+ await p.route('**/rest/v1/**',r=>{
+  const u=r.request().url();
+  if(u.includes('rpc/list_instants'))return r.fulfill({json:[]});
+  if(u.includes('rpc/list_instant_archive'))return r.fulfill({json:[]});
+  return r.fulfill({json:u.includes('diary_pin_status')?{hasPin:true,locked:false}:u.includes('profiles')?u.includes('select=username')?{username:'joydeep'}:[{id:JOY,username:'joydeep',display_name:'Joydeep'},{id:ARU,username:'aruba',display_name:'Aruba'}]:u.includes('app_settings')?{theme:'midnight'}:[]});
+ });
+ await p.route('**/functions/v1/**',r=>r.fulfill({json:{hasPin:true,locked:false,ok:true}}));
+ await p.route('**/realtime/**',r=>r.abort());
+ await p.goto((process.env.TEST_ORIGIN||'http://127.0.0.1:5199')+'/dear-diary/');
+ await p.getByLabel('Email',{exact:true}).fill('synthetic@example.com');
+ await p.getByLabel('Password',{exact:true}).fill('synthetic-only');
+ await p.getByRole('button',{name:'Sign in',exact:true}).click();
+ await p.getByRole('group',{name:'PIN keypad',exact:true}).waitFor();
+ await p.keyboard.type('1234');
+ await p.locator('.dd-home-diary-link').first().waitFor();
+}
+const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await openApp(p,JOY);
+const tableWrites=[],rpcCalls=[];
+await p.route('**/rest/v1/chat_status**',r=>{const m=r.request().method();if(m!=='GET')tableWrites.push(m);return r.fulfill({json:[{user_id:JOY,status:'Studying'},{user_id:ARU,status:'Busy'}]});});
+await p.route('**/rest/v1/rpc/set_own_status**',r=>{const body=r.request().postDataJSON();rpcCalls.push(body);return r.fulfill({json:{ok:true,status:body.p_status}});});
+await p.evaluate(()=>location.hash='/chat');
+await p.locator('.dd-dm-inbox').waitFor();
+await p.getByRole('button',{name:'Show both statuses'}).click();
+await p.getByRole('button',{name:'Set your chat status'}).click();
+const dlg=p.getByRole('dialog');
+await dlg.waitFor();
+await dlg.getByRole('button',{name:'Free',exact:true}).click();
+await p.screenshot({path:(process.env.SHOT_DIR||'/tmp')+'/status-dialog-free-picked.png'});
+await dlg.getByRole('button',{name:'Save status'}).click();
+await dlg.waitFor({state:'hidden'});
+assert.equal(rpcCalls.length,1,'save goes through set_own_status rpc');
+assert.equal(rpcCalls[0].p_status,'Free');
+assert.deepEqual(tableWrites,[],'no direct chat_status table write');
+// Non-Free save also routes through the rpc and stays silent server-side.
+const menu=p.locator('.dd-dm-status-menu');
+if(!(await menu.count()))await p.getByRole('button',{name:'Show both statuses'}).click();
+await menu.waitFor();
+assert.match(await menu.innerText(),/You\s*Free/,'menu shows the saved status');
+await p.screenshot({path:(process.env.SHOT_DIR||'/tmp')+'/status-menu-after-free.png'});
+await menu.getByRole('button',{name:'Set your chat status'}).click();
+await dlg.getByRole('button',{name:'Busy',exact:true}).click();
+await dlg.getByRole('button',{name:'Save status'}).click();
+await dlg.waitFor({state:'hidden'});
+assert.equal(rpcCalls.length,2);
+assert.equal(rpcCalls[1].p_status,'Busy');
+assert.deepEqual(tableWrites,[]);
+assert.deepEqual(errors,[]);
+console.log('status-free-save browser: PASS');
+await b.close();
