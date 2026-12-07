@@ -1,5 +1,5 @@
 {
- "code": 34,
- "version": "2.23",
- "notes": "Home screen status widget: your own buttons (new)\nIn Settings, under Home screen status widget, you can now choose your own buttons instead of Free, Busy and Working. Fill at least 10 of 12 slots, each 1 to 8 letters and all different. Free, Busy and Working stay as the starting buttons, and there is a reset to bring them back.\nThe widget shows 3 buttons at a time. Tap the arrow button to flip to the next 3, then it wraps back to the first. A tap can only set one of your own buttons.\nBoth of your phones need this update, because the old widget only knows the three fixed words and stops working once a button is renamed.\n\nInstall over the existing app without uninstalling or clearing data."
+ "code": 35,
+ "version": "2.24",
+ "notes": "Friend is free alerts now only fire on purpose (new)\nA push for Friend is free now goes out only when your friend sets their status to Free on purpose, either in the app dialog or with a confirmed widget tap. Opening the app, refreshing the widget or saving any other status never sends it.\nFree on the widget now asks for a second tap: the button shows Sure? and a tap within 8 seconds confirms it. A single stray tap does nothing. Busy, Working and your other buttons still work with one tap.\nStories: opening a story marks it seen, and tapping the ring opens your first unseen story.\nThe widget now updates right away when your friend's status changes.\n\nInstall over the existing app without uninstalling or clearing data."
 }
