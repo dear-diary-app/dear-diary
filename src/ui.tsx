@@ -116,11 +116,7 @@ function PhotoViewer({ photos, start, title, onClose }: { photos: { src: string;
     const [idx, setIdx] = useState(start);
     const last = photos.length - 1;
     return (
-        <Lightbox bg={photos[idx].src} label={title} counter={photos.length > 1 ? `${idx + 1} / ${photos.length}` : undefined} onClose={onClose}
-            footer={photos.length > 1 ? <>
-                <button type="button" disabled={idx === 0} onClick={() => setIdx(i => i - 1)} aria-label="Previous photo"><ChevronLeft /></button>
-                <button type="button" disabled={idx === last} onClick={() => setIdx(i => i + 1)} aria-label="Next photo"><ChevronRight /></button>
-            </> : undefined}>
+        <Lightbox bg={photos[idx].src} label={title} counter={photos.length > 1 ? `${idx + 1} / ${photos.length}` : undefined} onClose={onClose}>
             <ZoomPhoto src={photos[idx].src} alt={photos[idx].alt} onSwipe={d=>setIdx(i=>Math.max(0,Math.min(last,i+d)))} onSwipeDown={onClose}/>
         </Lightbox>
     );
