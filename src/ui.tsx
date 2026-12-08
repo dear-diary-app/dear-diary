@@ -3,6 +3,7 @@ import{FeedIcon}from'./FeedPostUI';
 import{AndroidUpdateBadge}from'./AndroidUpdate';
 import {VoiceLockContext} from './VoiceLockContext';
 import {ZoomPhoto} from './ZoomPhoto';
+import {Lightbox} from './Lightbox';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Person, PersonId } from './model';
@@ -113,18 +114,15 @@ export function Chip({ icon, children, tone }: { icon?: React.ReactNode; childre
 
 function PhotoViewer({ photos, start, title, onClose }: { photos: { src: string; alt: string }[]; start: number; title: string; onClose: () => void }) {
     const [idx, setIdx] = useState(start);
+    const last = photos.length - 1;
     return (
-        <div className="dd-viewer" role="dialog" aria-label={title} onClick={onClose}>
-            <div className="dd-viewer-inner" onClick={e => e.stopPropagation()}>
-                <ZoomPhoto src={photos[idx].src} alt={photos[idx].alt} onSwipe={d=>setIdx(i=>Math.max(0,Math.min(photos.length-1,i+d)))}/>
-                <div className="dd-viewer-bar">
-                    <button type="button" className="dd-iconbtn" disabled={idx === 0} onClick={() => setIdx(i => i - 1)} aria-label="Previous photo"><ChevronLeft /></button>
-                    <span>{idx + 1} / {photos.length}</span>
-                    <button type="button" className="dd-iconbtn" disabled={idx === photos.length - 1} onClick={() => setIdx(i => i + 1)} aria-label="Next photo"><ChevronRight /></button>
-                    <button type="button" className="dd-iconbtn" onClick={onClose} aria-label="Close"><XIcon size={16} /></button>
-                </div>
-            </div>
-        </div>
+        <Lightbox bg={photos[idx].src} label={title} counter={photos.length > 1 ? `${idx + 1} / ${photos.length}` : undefined} onClose={onClose}
+            footer={photos.length > 1 ? <>
+                <button type="button" disabled={idx === 0} onClick={() => setIdx(i => i - 1)} aria-label="Previous photo"><ChevronLeft /></button>
+                <button type="button" disabled={idx === last} onClick={() => setIdx(i => i + 1)} aria-label="Next photo"><ChevronRight /></button>
+            </> : undefined}>
+            <ZoomPhoto src={photos[idx].src} alt={photos[idx].alt} onSwipe={d=>setIdx(i=>Math.max(0,Math.min(last,i+d)))} onSwipeDown={onClose}/>
+        </Lightbox>
     );
 }
 

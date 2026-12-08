@@ -2232,3 +2232,22 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-vo-one.is-on { color:#4a3a42; --dd-vo-on-ink:#fff; }
 .dd-app[data-theme="midnight"] .dd-vo-one { color:var(--dd-dark-muted,#cfc6d6); }
 .dd-app[data-theme="midnight"] .dd-vo-one.is-on { color:#fff; --dd-vo-on-ink:#1b1620; }
+
+/* Full-screen image viewer: blurred glow backdrop from the image colors, used by every photo viewer. */
+.dd-lb { position:fixed; inset:0; z-index:1100; display:flex; flex-direction:column; background:#0b090d; color:#fff; overflow:hidden; padding:0 0 var(--dd-native-safe-bottom,env(safe-area-inset-bottom,0px)); }
+.dd-lb-bg { position:absolute; inset:-12%; background-size:cover; background-position:center; filter:blur(48px) saturate(1.5); transform:scale(1.15); opacity:.75; }
+.dd-lb-shade { position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(8,6,10,.18) 0%,rgba(8,6,10,.72) 100%); }
+.dd-lb-top { position:relative; z-index:1; display:flex; align-items:center; padding:max(10px,var(--dd-native-safe-top,env(safe-area-inset-top,0px))) 12px 6px; flex-shrink:0; }
+.dd-lb-top span { margin-left:auto; padding:6px 12px; border-radius:999px; font:600 13px system-ui,sans-serif; background:rgba(255,255,255,.14); }
+.dd-lb-top .dd-lb-close { width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; color:#fff; background:rgba(255,255,255,.16); backdrop-filter:blur(10px); cursor:pointer; }
+.dd-lb-stage { position:relative; z-index:1; flex:1; min-height:0; display:flex; }
+.dd-lb-stage .dd-photo-zoom img { border-radius:12px; box-shadow:0 18px 60px rgba(0,0,0,.5); }
+.dd-lb-foot { position:relative; z-index:1; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:14px; padding:10px 14px; font:13px system-ui,sans-serif; }
+.dd-lb-foot button { width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; color:#fff; background:rgba(255,255,255,.14); cursor:pointer; }
+.dd-lb-foot button:disabled { opacity:.3; }
+.dd-lb-note { margin:auto; color:#e8dcd2; font-size:14px; background:none; border:0; }
+.dd-lb .dd-shared-full { flex:1; min-width:0; overflow:hidden; display:flex; }
+.dd-lb .dd-viewer-track { flex:1; }
+.dd-lb .dd-viewer-slide { padding:0; }
+.dd-profile-photo-dialog>.dd-lb-bg { z-index:0; opacity:.6; }
+.dd-profile-photo-dialog>header,.dd-profile-photo-stage { z-index:2; }
