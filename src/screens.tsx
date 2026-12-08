@@ -723,7 +723,7 @@ export function Calendar({ viewer }: { viewer: PersonId }) {
                                         </div>
                                         {entry && readable ? (
                                             <>
-                                                <OpenDiaryReader title={`${person.name}'s page · ${fmtDateShort(day)}`} text={entry.text} stickers={entry.stickers??[]} song={entry.song}/>
+                                                <OpenDiaryReader title={`${person.name}'s page · ${fmtDateShort(day)}`} text={entry.text} stickers={entry.stickers??[]} song={entry.song} photos={entry.photos}/>
                                                 {entry.song && <SongPill song={entry.song} />}
                                                 <Stickers text={entry.text} value={entry.stickers ?? []} />
                                                 <PhotoGallery photos={entry.photos} title={`${person.name}'s photos`} />

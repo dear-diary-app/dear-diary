@@ -2251,3 +2251,4 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-lb .dd-viewer-slide { padding:0; }
 .dd-profile-photo-dialog>.dd-lb-bg { z-index:0; opacity:.6; }
 .dd-profile-photo-dialog>header,.dd-profile-photo-stage { z-index:2; }
+.dd-reader-photos { width:100%;max-width:760px;margin:0 auto;padding:0 12px;box-sizing:border-box; }
