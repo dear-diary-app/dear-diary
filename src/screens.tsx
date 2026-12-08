@@ -287,9 +287,9 @@ export function Pin({ person, appEntry = false, requireFreshUnlock = false, onEn
             <div className="dd-anim dd-pin dd-publish-only">
                 <Avatar person={p} size="lg" />
                 <h1 className="dd-title">{p.name}&rsquo;s Diary</h1>
-                <div className="dd-publish-wait" role="timer" aria-label="Time until this diary opens at 10 PM IST">
+                <div className="dd-publish-wait" role="timer" aria-label="Time until this diary opens at 11 PM IST">
                     <span className="dd-publish-wait-time"><Clock size={16} /> Opens in {fmtPublishCountdown(waitMs ?? 0)}</span>
-                    <span className="dd-publish-wait-note">Today's pages publish at 10:00 PM IST. When the timer ends, the diary opens. No PIN needed.</span>
+                    <span className="dd-publish-wait-note">Today's pages publish at 11:00 PM IST. When the timer ends, the diary opens. No PIN needed.</span>
                 </div>
             </div>
         </main>
@@ -401,7 +401,7 @@ export function Hub({ person }: { person: PersonId }) {
                         <span className="dd-menu-icon dd-hue-pink-bg"><PenLine /></span>
                         <span className="dd-menu-text">
                             <strong>{sched.phase === 'writing' ? (myEntry?.text ? "Continue today's page" : "Write today's page") : "Read your locked page"}</strong>
-                            <small>{sched.phase === 'writing' ? 'Open until 10:00 PM' : 'Locked at 10:00 PM - read only'}</small>
+                            <small>{sched.phase === 'writing' ? 'Open until 11:00 PM' : 'Locked at 11:00 PM - read only'}</small>
                         </span>
                         <ChevronRight size={18} />
                     </Link>
@@ -409,7 +409,7 @@ export function Hub({ person }: { person: PersonId }) {
                         <span className="dd-menu-icon dd-hue-lavender-bg"><BookOpen /></span>
                         <span className="dd-menu-text">
                             <strong>Read {other.name}&rsquo;s diary {unread ? <span className="dd-newdot">new</span> : null}</strong>
-                            <small>Published pages, 10:00 PM to 6:00 AM</small>
+                            <small>Published pages, 11:00 PM to 6:00 AM</small>
                         </span>
                         <ChevronRight size={18} />
                     </Link>
@@ -433,7 +433,7 @@ export function Hub({ person }: { person: PersonId }) {
                         <span className="dd-menu-icon"><Bell /></span>
                         <span className="dd-menu-text">
                             <strong>Notification preferences</strong>
-                            <small>Reminders for 6 AM and 10 PM</small>
+                            <small>Reminders for 6 AM and 11 PM</small>
                         </span>
                         <ChevronRight size={18} />
                     </Link>
@@ -477,7 +477,7 @@ export function Write({ person }: { person: PersonId }) {
                     </span>
                 </div>
                 {locked && (
-                    <p className="dd-locked"><Lock size={14} /> This page locked at 10:00 PM. Editing and photos open again at 6:00 AM.</p>
+                    <p className="dd-locked"><Lock size={14} /> This page locked at 11:00 PM. Editing and photos open again at 6:00 AM.</p>
                 )}
                 {locked ? (entry?.song ? <SongPill song={entry.song} /> : null) : <SongPicker song={entry?.song} onChange={s => store.saveSong(p.id,today,s)} />}
                 <Stickers text={text} value={entry?.stickers ?? []} onChange={locked ? undefined : v => store.saveStickers(p.id,today,v)} onTextChange={locked ? undefined : v => store.saveText(p.id,today,v)} label={`${p.name}'s diary page for ${fmtDateLong(today)}`} placeholder="Dear diary, today..." />
@@ -559,7 +559,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                     </div>
                 </div>
                 {publishedOwner && publishedOwner === viewer && <div className="dd-reading-options">
-                    <Chip icon={<Lock size={14} />}>Locked at 10:00 PM · Read only</Chip>
+                    <Chip icon={<Lock size={14} />}>Locked at 11:00 PM · Read only</Chip>
                     <Link className="dd-btn dd-btn-ghost" to={`/hub/${auth.me ?? viewer}`}>Diary options</Link>
                 </div>}
                 {!publishedOwner && <div className="dd-date-nav">
@@ -591,7 +591,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                     </>
                 ) : (
                     <EmptyNote icon={<BookOpen size={26} />} title="No entry today">
-                        {other.name} didn&rsquo;t write this page. {sched.phase === 'writing' ? 'The page publishes at 10:00 PM if it gets written.' : ''}
+                        {other.name} didn&rsquo;t write this page. {sched.phase === 'writing' ? 'The page publishes at 11:00 PM if it gets written.' : ''}
                     </EmptyNote>
                 )}
             </div>
@@ -746,7 +746,7 @@ export function Calendar({ viewer }: { viewer: PersonId }) {
                                                 )}
                                             </>
                                         ) : entry && !readable ? (
-                                            <p className="dd-dayentry-none"><Lock size={13} /> Written today - unlocks at 10:00 PM</p>
+                                            <p className="dd-dayentry-none"><Lock size={13} /> Written today - unlocks at 11:00 PM</p>
                                         ) : (
                                             <p className="dd-dayentry-none">No entry today</p>
                                         )}
@@ -905,12 +905,12 @@ export function ChangePin() {
 
 export function HowToUse() {
     const sections = [
-        { title: '1. Come in as yourself', text: "Welcome to your little space for two. Joydeep and Aruba each sign in with their own email and password. Opening the app goes straight to your own 4-digit diary PIN at any time of day or night, showing your name and profile picture. Unlock once to reach the books without entering it again straight away. After 10 PM, your partner's nightly page needs no additional PIN once you are inside. Your own diary appears first on the books screen. There is no public sign-up." },
+        { title: '1. Come in as yourself', text: "Welcome to your little space for two. Joydeep and Aruba each sign in with their own email and password. Opening the app goes straight to your own 4-digit diary PIN at any time of day or night, showing your name and profile picture. Unlock once to reach the books without entering it again straight away. After 11 PM, your partner's nightly page needs no additional PIN once you are inside. Your own diary appears first on the books screen. There is no public sign-up." },
         { title: '2. Give your book its own PIN', text: "Tap your diary. The first time, choose a 4-digit PIN and enter it again to confirm. Only the owner can set or change their diary PIN. Joydeep's book and Aruba's book have separate PINs. If the other book has no PIN yet, its owner needs to set one first." },
-        { title: "3. Write a little of today's story", text: "Open your book and choose Write today's page. Writing is open from 6:00 AM until 10:00 PM IST. You can return and edit today's draft during those hours. Your partner cannot read an unpublished draft. Older pages cannot be rewritten." },
+        { title: "3. Write a little of today's story", text: "Open your book and choose Write today's page. Writing is open from 6:00 AM until 11:00 PM IST. You can return and edit today's draft during those hours. Your partner cannot read an unpublished draft. Older pages cannot be rewritten." },
         { title: '4. Let it save, and add a photo', text: "Your words autosave as you write. Look for Saved before leaving the page, especially on a weak connection. If you see Saving or a retry message, keep the page open until it finishes. Use Stickers to add a ribbon, flower or keepsake to your page. Tap a placed sticker, drag it anywhere on the page, pinch to resize and twist with two fingers to rotate. Corner handles and Size and Rotate controls work too. Tap uncovered words to keep writing. Each sheet has 14 lines. Writing flows automatically to another sheet when the current one fills; use the page arrows to go back. Stickers stay on their numbered sheet, autosave and appear on the published page. Use Add photo in the editor to choose an image from your device. Check that the photo appears before you leave." },
-        { title: '5. Meet here at 10 PM', text: "At 10:00 PM IST, saved drafts lock and publish automatically. There is no Send button. From 10:00 PM to 6:00 AM, it is your nightly reading time: no more edits, just each other's words. Before 10 PM, the other book's entry screen shows a live countdown to today's publish time. At 10 PM the diary PIN is no longer needed to read that night's published page. Account sign-in is still required." },
-        { title: "6. Read each other's page", text: "From 10 PM to 6 AM IST, tap either book to read its latest nightly page without a diary PIN. Your own book keeps its diary options, including the locked nightly page and Calendar & history. The partner book opens that night's page directly. From 6 AM to 10 PM, your own book asks for your PIN and the partner's book shows a countdown. Your account password is still required to sign in." },
+        { title: '5. Meet here at 11 PM', text: "At 11:00 PM IST, saved drafts lock and publish automatically. There is no Send button. From 11:00 PM to 6:00 AM, it is your nightly reading time: no more edits, just each other's words. Before 11 PM, the other book's entry screen shows a live countdown to today's publish time. At 11 PM the diary PIN is no longer needed to read that night's published page. Account sign-in is still required." },
+        { title: "6. Read each other's page", text: "From 11 PM to 6 AM IST, tap either book to read its latest nightly page without a diary PIN. Your own book keeps its diary options, including the locked nightly page and Calendar & history. The partner book opens that night's page directly. From 6 AM to 11 PM, your own book asks for your PIN and the partner's book shows a countdown. Your account password is still required to sign in." },
         { title: '7. Leave a small sign you were here', text: "On a published page, tap an emoji to react. You can have one reaction on each page; choose another to change it or tap the selected one to remove it. Opening a page in the reading view marks it as read, so the app can tell new pages from pages you have already opened." },
         { title: '8. Keep your days together', text: "Calendar & history keeps saved pages together, month by month. Pick a date, search for words, or filter by Joydeep or Aruba. Published pages remain available in history after the nightly reading hours, including during the day. Pages do not disappear at 6 AM and have no automatic expiry. They are meant to stay with you, but no online service can promise storage forever." },
         { title: '9. A little care for your keys', text: "Five wrong PIN attempts lock that diary PIN for 15 minutes. Wait before trying again; changing the PIN cannot bypass the wait. In Profile & settings, Change password asks for your current password and a new one twice. Change diary PIN asks for your current PIN and a new 4-digit PIN twice. If you have never set a PIN, it starts with choosing one." },
@@ -1052,10 +1052,10 @@ const NOTIFS: { key: string; label: string; hint: string }[] = [
     {key:'instantActivity',label:'Instant reactions',hint:'Off by default. Open your own saved Instants gallery, never reopen a one-view delivery.'},
     {key:'storyActivity',label:'Story reactions',hint:'Off by default. Stories still expire or may be deleted.'},
     { key: 'open', label: 'Writing window opens', hint: 'A gentle nudge at 6:00 AM when today\u2019s page opens' },
-    { key: 'ask', label: 'Daily /ask reminder', hint: '11 PM IST, only if your daily Yes/No question is unused. Best-effort delivery.' },
-    { key: 'writing', label: 'Daily writing reminder', hint: 'A nudge at 9:00 PM to write today\u2019s page before the evening gets away' },
-    { key: 'lock', label: 'Diaries lock', hint: 'A reminder at 9:45 PM, before everything locks at 10:00 PM' },
-    { key: 'published', label: 'Nightly reading time', hint: 'A 10:00 PM reminder that writing is closed and reading time has begun' },
+    { key: 'ask', label: 'Daily /ask reminder', hint: '11:30 PM IST, only if your daily Yes/No question is unused. Best-effort delivery.' },
+    { key: 'writing', label: 'Daily writing reminder', hint: 'A nudge at 10:00 PM to write today\u2019s page before the evening gets away' },
+    { key: 'lock', label: 'Diaries lock', hint: 'A reminder at 10:45 PM, before everything locks at 11:00 PM' },
+    { key: 'published', label: 'Nightly reading time', hint: 'An 11:00 PM reminder that writing is closed and reading time has begun' },
     { key: 'friendFree', label: 'Friend is free', hint: 'Off by default. Notify me only when my friend changes from another status to Free. New chat messages and device notifications must also be on.' },
     { key: 'feed', label: 'Feed reactions and comments', hint: 'Private post activity. No photo or comment text appears in alerts. Device notifications must also be enabled.' },
     { key: 'chat', label: 'New chat messages', hint: 'A notice when a message, photo or sticker arrives' },

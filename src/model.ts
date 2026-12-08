@@ -79,16 +79,16 @@ export interface Schedule {
     countdownMs: number;
 }
 
-// 6:00 AM - 10:00 PM writing; 10:00 PM - 6:00 AM reading; midnight - 6 AM quiet hours.
+// 6:00 AM - 11:00 PM writing; 11:00 PM - 6:00 AM reading; midnight - 6 AM quiet hours.
 export function schedule(d = new Date()): Schedule {
     const p = istParts(d);
     const mins = p.h * 60 + p.mi;
-    if (mins >= 360 && mins < 1320) {
+    if (mins >= 360 && mins < 1380) {
         return {
             phase: 'writing',
             label: 'Writing time - both diaries are open',
-            next: 'diaries lock at 10:00 PM',
-            countdownMs: istTimestamp(p.y, p.mo, p.d, 22, 0) - d.getTime(),
+            next: 'diaries lock at 11:00 PM',
+            countdownMs: istTimestamp(p.y, p.mo, p.d, 23, 0) - d.getTime(),
         };
     }
     if (mins < 360) {
@@ -110,8 +110,8 @@ export function schedule(d = new Date()): Schedule {
 // Display-only countdown to today's publish, never used to grant access.
 export function publishWaitMs(now = new Date()): number | null {
     const p = istParts(now);
-    if (p.h >= 22) return null;
-    return Math.max(0, istTimestamp(p.y, p.mo, p.d, 22, 0) - now.getTime());
+    if (p.h >= 23) return null;
+    return Math.max(0, istTimestamp(p.y, p.mo, p.d, 23, 0) - now.getTime());
 }
 
 export function fmtCountdown(ms: number): string {

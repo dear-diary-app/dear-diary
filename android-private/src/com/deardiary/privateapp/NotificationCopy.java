@@ -3,11 +3,11 @@ package com.deardiary.privateapp;
 final class NotificationCopy{
  static String body(String type){if(type==null)return "Open Dear Diary to check your notifications.";switch(type){
  case "friend_free":return "Your friend is free now.";
- case "ask":return "11 PM /ask reminder: if you have not used today's question, ask before midnight IST.";
- case "writing":return "9 PM writing reminder: write today's diary before it locks at 10 PM IST.";
- case "lock":return "15 minutes left to write. Your diary locks at 10 PM IST.";
- case "open":return "A new diary page is ready. Writing is open until 10 PM IST.";
- case "published":return "It is 10 PM IST. Writing is closed and nightly reading time has begun.";
+ case "ask":return "11:30 PM /ask reminder: if you have not used today's question, ask before midnight IST.";
+ case "writing":return "10 PM writing reminder: write today's diary before it locks at 11 PM IST.";
+ case "lock":return "15 minutes left to write. Your diary locks at 11 PM IST.";
+ case "open":return "A new diary page is ready. Writing is open until 11 PM IST.";
+ case "published":return "It is 11 PM IST. Writing is closed and nightly reading time has begun.";
  case "chat":return "You have a new chat message. Open Dear Diary to read it.";
  case "scheduled_sent":return "Your scheduled message was sent.";
  case "activity":return "You have new activity. Open Dear Diary to see it.";

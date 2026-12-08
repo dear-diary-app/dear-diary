@@ -1,5 +1,5 @@
 {
- "code": 35,
- "version": "2.24",
- "notes": "Friend is free alerts now only fire on purpose (new)\nA push for Friend is free now goes out only when your friend sets their status to Free on purpose, either in the app dialog or with a confirmed widget tap. Opening the app, refreshing the widget or saving any other status never sends it.\nFree on the widget now asks for a second tap: the button shows Sure? and a tap within 8 seconds confirms it. A single stray tap does nothing. Busy, Working and your other buttons still work with one tap.\nStories: opening a story marks it seen, and tapping the ring opens your first unseen story.\nThe widget now updates right away when your friend's status changes.\n\nInstall over the existing app without uninstalling or clearing data."
+ "code": 36,
+ "version": "2.25",
+ "notes": "Diary lock and reading time moved to 11 PM (new)\nWriting now stays open until 11:00 PM IST. Pages publish and your partner's page opens at 11:00 PM instead of 10 PM.\nReminders moved with it: writing reminder 10:00 PM, 15 minutes left 10:45 PM, reading time 11:00 PM, and the /ask reminder 11:30 PM. The notification text now says 11 PM.\n\nInstall over the existing app without uninstalling or clearing data."
 }
