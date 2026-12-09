@@ -43,3 +43,5 @@
 .dd-instant-native-emoji{display:inline-block;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-style:normal;font-weight:400;line-height:1;white-space:nowrap}
 .dd-instant-archive-tile small .dd-instant-native-emoji{font-size:19px}
 .dd-instant-view-reaction{width:auto;height:auto;overflow:visible;font-size:40px;line-height:1;padding:4px}.dd-instant-view-reaction .dd-instant-native-emoji{font-size:40px}
+
+.dd-instant-dialog .dd-instant-view-frame p{bottom:24px;left:24px;right:24px;width:calc(100% - 48px);box-sizing:border-box;text-align:center;font-weight:500;padding:10px 6px;background:none;text-shadow:0 1px 2px #0009,0 2px 10px #000a}
