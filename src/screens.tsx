@@ -533,8 +533,10 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
     useEffect(() => {
         if (!publishedOwner) return;
         void store.refreshEntries();
-        const timer = setInterval(() => void store.refreshEntries(), 15000);
-        return () => clearInterval(timer);
+        const tick = () => { if (!document.hidden) void store.refreshEntries(); };
+        const timer = setInterval(tick, 15000);
+        document.addEventListener('visibilitychange', tick);
+        return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
     }, [publishedOwner]);
 
     const step = (n: number) => {

@@ -1,5 +1,6 @@
 import{listenAndroidUpdate}from'./AndroidUpdate';
 import{startAndroidPrivacy}from'./AndroidPrivacy';
+import { diaryPhotoUrl, scopeDiaryPhotoUrls, clearDiaryPhotoUrls } from './diaryPhotoUrl';
 import {listenAndroidPush} from './AndroidPush';
 import {listenForForegroundChatPush} from './foregroundChatPush';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
             if (!active) return;
             eventSeen = true;
+            scopeDiaryPhotoUrls(next?.user?.id);
             setSession(next); setSessionReady(true);
         });
         void supabase.auth.getSession().then(({ data, error }) => {
@@ -76,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             return error ? error.message : null;
         },
-        signOut: async () => { window.DearDiaryAndroid?.postMessage(JSON.stringify({op:'reel-share-clear'}));try { await disableDevicePush(); } catch { /* Permission can also be revoked in browser settings. */ } await supabase.auth.signOut(); },
+        signOut: async () => { window.DearDiaryAndroid?.postMessage(JSON.stringify({op:'reel-share-clear'}));try { await disableDevicePush(); } catch { /* Permission can also be revoked in browser settings. */ } clearDiaryPhotoUrls(); await supabase.auth.signOut(); },
         resetPassword: async (email) => {
             const { error } = await supabase.auth.resetPasswordForEmail(email, {
                 redirectTo: window.location.origin + '/#reset',
@@ -210,10 +212,10 @@ export function StoreProvider({ me, children }: { me: PersonId; children: React.
             for (const ph of (photos ?? []) as PhotoRow[]) {
                 const k = Object.keys(entryIds.current).find(key => entryIds.current[key] === ph.entry_id);
                 if (!k) continue;
-                const { data: signed } = await supabase.storage.from('diary-photos').createSignedUrl(ph.storage_path, 3600);
-                if (signed?.signedUrl) {
+                const signedUrl = await diaryPhotoUrl(ph.storage_path);
+                if (signedUrl) {
                     const e = next[k];
-                    e.photos = [...e.photos, signed.signedUrl];
+                    e.photos = [...e.photos, signedUrl];
                     photoIds.current[k] = [...(photoIds.current[k] ?? []), ph.id];
                 }
             }
@@ -319,9 +321,9 @@ export function StoreProvider({ me, children }: { me: PersonId; children: React.
             const { data: row } = await supabase.from('entry_photos')
                 .insert({ entry_id: entryId, storage_path: path, sort_order: (photoIds.current[k] ?? []).length })
                 .select('id').single();
-            const { data: signed } = await supabase.storage.from('diary-photos').createSignedUrl(path, 3600);
-            if (signed?.signedUrl && row) {
-                setEntries(prev => ({ ...prev, [k]: { ...prev[k], photos: [...(prev[k]?.photos ?? []), signed.signedUrl] } }));
+            const signedUrl = await diaryPhotoUrl(path);
+            if (signedUrl && row) {
+                setEntries(prev => ({ ...prev, [k]: { ...prev[k], photos: [...(prev[k]?.photos ?? []), signedUrl] } }));
                 photoIds.current[k] = [...(photoIds.current[k] ?? []), row.id];
             }
         },
