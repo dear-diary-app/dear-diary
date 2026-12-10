@@ -2252,3 +2252,12 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-profile-photo-dialog>.dd-lb-bg { z-index:0; opacity:.6; }
 .dd-profile-photo-dialog>header,.dd-profile-photo-stage { z-index:2; }
 .dd-reader-photos { width:100%;max-width:760px;margin:0 auto;padding:0 12px;box-sizing:border-box; }
+/* Friend diary reader: the song and the reactions appear only on the last page. */
+.dd-reveal-top { display:grid; grid-template-rows:0fr; opacity:0; transform:translateY(-14px); transition:grid-template-rows .38s cubic-bezier(.2,.75,.25,1),opacity .3s,transform .38s cubic-bezier(.2,.75,.25,1); }
+.dd-reveal-top>div { min-height:0; overflow:hidden; }
+.dd-reveal-top.is-shown { grid-template-rows:1fr; opacity:1; transform:none; }
+.dd-reader-route .dd-react.dd-reveal-bottom { position:sticky; z-index:20; bottom:calc(84px + var(--dd-native-safe-bottom,env(safe-area-inset-bottom,0px))); box-sizing:border-box; width:calc(100% - 24px); max-width:540px; margin-inline:auto; padding:0 14px; border-radius:18px; border:0; background:rgba(var(--dd-glass,255,250,247),.93); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); box-shadow:none; overflow:hidden; max-height:0; margin-top:0; opacity:0; transform:translateY(40px); pointer-events:none; transition:max-height .38s cubic-bezier(.2,.75,.25,1),padding .38s cubic-bezier(.2,.75,.25,1),opacity .3s,transform .38s cubic-bezier(.2,.75,.25,1); }
+.dd-reader-route .dd-react.dd-reveal-bottom .dd-react-note { font-size:11.5px; margin-top:7px; }
+.dd-reader-route .dd-react.dd-reveal-bottom.is-shown { max-height:220px; margin-top:16px; padding:11px 14px 12px; opacity:1; box-shadow:0 6px 24px #84636b26,inset 0 0 0 1px #ffffffd9; transform:none; pointer-events:auto; }
+.dd-app[data-theme="midnight"] .dd-reader-route .dd-react.dd-reveal-bottom.is-shown { box-shadow:0 6px 24px #0007,inset 0 0 0 1px #cfb1c24d; }
+@media (prefers-reduced-motion: reduce) { .dd-reveal-top,.dd-reader-route .dd-react.dd-reveal-bottom { transition:none; } }

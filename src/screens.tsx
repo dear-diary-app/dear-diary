@@ -539,6 +539,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
         return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
     }, [publishedOwner]);
 
+    const [lastPage, setLastPage] = useState<{ key: string; last: boolean }>({ key: '', last: false });
     const step = (n: number) => {
         const [y, m, d] = date.split('-').map(Number);
         const t = new Date(Date.UTC(y, m - 1, d + n, 12));
@@ -571,9 +572,8 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                 </div>}
                 {entry && (!publishedOwner || entry.status === 'published') ? (
                     <>
-                        <DiaryPages key={other.id+pageDate} text={entry.text} stickers={entry.stickers??[]} song={entry.song}/>
-                        <PhotoGallery photos={entry.photos} title={`${other.name}'s photos`} />
-                        {viewer !== other.id && <div className="dd-react">
+                        <DiaryPages key={other.id+pageDate} text={entry.text} stickers={entry.stickers??[]} song={entry.song} gated={viewer !== other.id} onLast={l => setLastPage({ key: other.id + pageDate, last: l })}/>
+                        {viewer !== other.id && <div className={'dd-react dd-reveal-bottom' + (lastPage.key === other.id + pageDate && lastPage.last ? ' is-shown' : '')} {...(lastPage.key === other.id + pageDate && lastPage.last ? {} : { inert: '' })}>
                             <p className="dd-react-label">React to {other.name}&rsquo;s page</p>
                             <div className="dd-react-row" role="group" aria-label="Emoji reactions">
                                 {EMOJIS.map(e => (
@@ -590,6 +590,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                                 {mine ? `You reacted ${mine} - one reaction each, tap again to change` : 'One reaction per page - it shows on their calendar'}
                             </p>
                         </div>}
+                        <PhotoGallery photos={entry.photos} title={`${other.name}'s photos`} />
                     </>
                 ) : (
                     <EmptyNote icon={<BookOpen size={26} />} title="No entry today">

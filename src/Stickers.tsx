@@ -11,7 +11,7 @@ export function cleanStickers(value: unknown): Sticker[] {
 const artUrl = (id: string) => `${import.meta.env.BASE_URL}stickers/${id}.webp`;
 type Point = { x:number; y:number };
 type Gesture = { id:string; start:Sticker; points:Map<number,Point>; center:Point; distance:number; angle:number };
-export function Stickers({ value, onChange, text='', onTextChange, label='Diary page', placeholder='',reading=false }: { value:Sticker[]; onChange?:(v:Sticker[])=>void; text?:string; onTextChange?:(text:string)=>void; label?:string; placeholder?:string;reading?:boolean }) {
+export function Stickers({ value, onChange, text='', onTextChange, label='Diary page', placeholder='',reading=false,onPageInfo }: { value:Sticker[]; onChange?:(v:Sticker[])=>void; text?:string; onTextChange?:(text:string)=>void; label?:string; placeholder?:string;reading?:boolean;onPageInfo?:(index:number,total:number)=>void }) {
     const [open,setOpen]=useState(false),[theme,setTheme]=useState('All'),[selected,setSelected]=useState<string|null>(null);
     const [fontReady,setFontReady]=useState(false);
     const [page,setPage]=useState(0);
@@ -25,6 +25,7 @@ export function Stickers({ value, onChange, text='', onTextChange, label='Diary 
     const index=Math.min(page,total-1);
     const sheet=pages[index]??{text:'',start:text.length,end:text.length};
     const pageStickers=value.filter(s=>(s.page??0)===index);
+    useEffect(()=>{if(fontReady)onPageInfo?.(index,total);},[fontReady,index,total]);
     const changePage=(n:number)=>{if(n<0||n>=total)return;setDirection(n>index?1:-1);setPage(n);setSelected(null);gesture.current=null;};
     useLayoutEffect(()=>{if(cursor.current!==null&&input.current){input.current.focus();input.current.setSelectionRange(cursor.current,cursor.current);cursor.current=null;}},[text,index]);
     function editText(e:React.ChangeEvent<HTMLTextAreaElement>) {
