@@ -540,6 +540,18 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
     }, [publishedOwner]);
 
     const [lastPage, setLastPage] = useState<{ key: string; last: boolean }>({ key: '', last: false });
+    const lastShown = lastPage.key === other.id + pageDate && lastPage.last;
+    const sheetRef = useRef<HTMLDivElement | null>(null);
+    const [sheetH, setSheetH] = useState(0);
+    useEffect(() => {
+        const el = sheetRef.current;
+        if (!el) return;
+        setSheetH(el.offsetHeight);
+        if (typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(() => setSheetH(el.offsetHeight));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [other.id, pageDate]);
     const step = (n: number) => {
         const [y, m, d] = date.split('-').map(Number);
         const t = new Date(Date.UTC(y, m - 1, d + n, 12));
@@ -573,7 +585,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                 {entry && (!publishedOwner || entry.status === 'published') ? (
                     <>
                         <DiaryPages key={other.id+pageDate} text={entry.text} stickers={entry.stickers??[]} song={entry.song} gated={viewer !== other.id} onLast={l => setLastPage({ key: other.id + pageDate, last: l })}/>
-                        {viewer !== other.id && <div className={'dd-react dd-reveal-bottom' + (lastPage.key === other.id + pageDate && lastPage.last ? ' is-shown' : '')} {...(lastPage.key === other.id + pageDate && lastPage.last ? {} : { inert: '' })}>
+                        {viewer !== other.id && <div ref={sheetRef} className={'dd-react dd-reveal-bottom' + (lastShown ? ' is-shown' : '')} {...(lastShown ? {} : { inert: '' })}>
                             <p className="dd-react-label">React to {other.name}&rsquo;s page</p>
                             <div className="dd-react-row" role="group" aria-label="Emoji reactions">
                                 {EMOJIS.map(e => (
@@ -591,6 +603,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                             </p>
                         </div>}
                         <PhotoGallery photos={entry.photos} title={`${other.name}'s photos`} />
+                        {viewer !== other.id && <div className="dd-reveal-spacer" aria-hidden="true" style={{ height: sheetH }} />}
                     </>
                 ) : (
                     <EmptyNote icon={<BookOpen size={26} />} title="No entry today">
