@@ -2261,3 +2261,12 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-reader-route .dd-react.dd-reveal-bottom.is-shown { max-height:220px; margin-top:16px; padding:11px 14px 12px; opacity:1; box-shadow:0 6px 24px #84636b26,inset 0 0 0 1px #ffffffd9; transform:none; pointer-events:auto; }
 .dd-app[data-theme="midnight"] .dd-reader-route .dd-react.dd-reveal-bottom.is-shown { box-shadow:0 6px 24px #0007,inset 0 0 0 1px #cfb1c24d; }
 @media (prefers-reduced-motion: reduce) { .dd-reveal-top,.dd-reader-route .dd-react.dd-reveal-bottom { transition:none; } }
+/* Story viewer: the header can never widen the layout, and the media keeps its own centred frame. */
+.dd-story-fullscreen[open]{grid-template-columns:minmax(0,1fr)}
+.dd-story-top,.dd-story-bottom{min-width:0}
+.dd-story-header{min-width:0}
+.dd-story-header-label{min-width:0;overflow:hidden}
+.dd-story-header-label>div{min-width:0;overflow:hidden}
+.dd-story-header-label strong{min-width:0;flex:0 1 auto}
+.dd-story-header-song{min-width:0;max-width:100%;font-size:11px;line-height:1.35;font-weight:400;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-story-media-stage{width:84%;max-width:min(740px,100%);margin-inline:auto;justify-self:center;box-sizing:border-box}
