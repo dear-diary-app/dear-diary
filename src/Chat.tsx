@@ -1,4 +1,5 @@
 import{GKQuiz}from'./GKQuiz';
+import{chatDraftKey,readDraft,writeDraft}from'./localDraft';
 import{ChatLinkPreview,LinkedChatText}from'./ChatLinks';
 import{TruthDareForm,TruthDareCard,truthDareQuery,isTruthDare}from'./TruthDare';
 import{ConversationTopics}from'./ConversationTopics';
@@ -203,7 +204,10 @@ export function ChatView({ partner }: { partner: Person }) {
     const navigate = useNavigate();
     // Go back to wherever the chat was opened from; if it was opened directly, go home.
     const leave = () => { navigate('/chat'); };
-    const [text, setText] = useState('');
+    const draftKey = chatDraftKey(chat.uid, partner.id);
+    const [text, setText] = useState(() => readDraft(draftKey));
+    useEffect(() => { writeDraft(draftKey, text); }, [draftKey, text]);
+    useEffect(() => { if (readDraft(draftKey)) requestAnimationFrame(() => grow()); }, []);
     const [topicDraw,setTopicDraw]=useState(0);
     const [topicBusy,setTopicBusy]=useState(false);
     const [topicsOpen,setTopicsOpen]=useState(false);
