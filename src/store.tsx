@@ -1,6 +1,7 @@
 import{listenAndroidUpdate}from'./AndroidUpdate';
 import{startAndroidPrivacy}from'./AndroidPrivacy';
 import { diaryPhotoUrl, scopeDiaryPhotoUrls, clearDiaryPhotoUrls } from './diaryPhotoUrl';
+import { clearDraftsFor } from './localDraft';
 import {listenAndroidPush} from './AndroidPush';
 import {listenForForegroundChatPush} from './foregroundChatPush';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
@@ -78,7 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             return error ? error.message : null;
         },
-        signOut: async () => { window.DearDiaryAndroid?.postMessage(JSON.stringify({op:'reel-share-clear'}));try { await disableDevicePush(); } catch { /* Permission can also be revoked in browser settings. */ } clearDiaryPhotoUrls(); await supabase.auth.signOut(); },
+        signOut: async () => { window.DearDiaryAndroid?.postMessage(JSON.stringify({op:'reel-share-clear'}));try { await disableDevicePush(); } catch { /* Permission can also be revoked in browser settings. */ } clearDiaryPhotoUrls(); if (me) clearDraftsFor(me); await supabase.auth.signOut(); },
         resetPassword: async (email) => {
             const { error } = await supabase.auth.resetPasswordForEmail(email, {
                 redirectTo: window.location.origin + '/#reset',
