@@ -530,14 +530,22 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
         if (entry) store.markRead(other.id, pageDate, viewer);
     }, [other.id, pageDate, entry?.text]);
 
+    // Keep the page the reader is looking at in step with the server: the partner's page
+    // appears at the 11 PM unlock, and a song or edit saved before it must come with it.
     useEffect(() => {
-        if (!publishedOwner) return;
         void store.refreshEntries();
         const tick = () => { if (!document.hidden) void store.refreshEntries(); };
         const timer = setInterval(tick, 15000);
         document.addEventListener('visibilitychange', tick);
         return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
     }, [publishedOwner]);
+    // If the reader was sitting on the newest page when the 11 PM unlock opened a newer one,
+    // follow it instead of leaving them on yesterday. Someone reading an older day stays there.
+    const latestRef = useRef(latest);
+    useEffect(() => {
+        if (date === latestRef.current) setDate(latest);
+        latestRef.current = latest;
+    }, [latest]);
 
     const [lastPage, setLastPage] = useState<{ key: string; last: boolean }>({ key: '', last: false });
     const lastShown = lastPage.key === other.id + pageDate && lastPage.last;
