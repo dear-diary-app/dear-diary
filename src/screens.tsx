@@ -592,7 +592,7 @@ export function Read({ viewer, publishedOwner }: { viewer: PersonId; publishedOw
                 </div>}
                 {entry && (!publishedOwner || entry.status === 'published') ? (
                     <>
-                        <DiaryPages key={other.id+pageDate} text={entry.text} stickers={entry.stickers??[]} song={entry.song} gated={viewer !== other.id} onLast={l => setLastPage({ key: other.id + pageDate, last: l })}/>
+                        <DiaryPages key={other.id+pageDate} text={entry.text} stickers={entry.stickers??[]} song={entry.song} onLast={viewer !== other.id ? l => setLastPage({ key: other.id + pageDate, last: l }) : undefined}/>
                         {viewer !== other.id && <div ref={sheetRef} className={'dd-react dd-reveal-bottom' + (lastShown ? ' is-shown' : '')} {...(lastShown ? {} : { inert: '' })}>
                             <p className="dd-react-label">React to {other.name}&rsquo;s page</p>
                             <div className="dd-react-row" role="group" aria-label="Emoji reactions">
