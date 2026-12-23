@@ -111,10 +111,10 @@ export function ChatStatus({
   };
   return (
     <>
-      {inboxHeader?<div className="dd-dm-status-dropdown"><button className="dd-dm-status-toggle" aria-label="Show both statuses" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>Status <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{transform:expanded?'rotate(180deg)':'none'}}><path d="m5 7 5 5 5-5"/></svg></button>{expanded&&<div className="dd-dm-status-menu"><span><b>You</b><span>{own||"No status"}</span></span><span><b>{hidePartner ? "Partner" : partner.name}</b><span>{other||"No status"}</span></span><button ref={trigger} onClick={()=>setOpen(true)} aria-label="Set your chat status">Change your status</button></div>}</div>:inbox?<div className="dd-dm-notes"><button ref={trigger} className="dd-dm-note" onClick={()=>setOpen(true)} aria-label="Set your note or status"><span className="dd-dm-note-bubble">{own||"Share a thought..."}</span><Avatar person={personById(me!)}/><small>Your note</small><i aria-hidden="true">+</i></button><button className="dd-dm-note" onClick={()=>setOpen(true)} aria-label={`${hidePartner ? "Partner" : partner.name} note: ${other||"No note shared"}`}><span className="dd-dm-note-bubble">{other||"No note yet"}</span>{hidePartner ? <span className="dd-avatar dd-avatar-neutral" aria-hidden="true" /> : <Avatar person={partner}/>}<small>{hidePartner ? "Partner" : partner.name}</small></button></div>:<button
+      {inboxHeader?<div className="dd-dm-status-dropdown"><button className="dd-dm-status-toggle" aria-label="Show both statuses" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>Status <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{transform:expanded?'rotate(180deg)':'none'}}><path d="m5 7 5 5 5-5"/></svg></button>{expanded&&<div className="dd-dm-status-menu"><span><b>You</b><span>{own||"No status"}</span></span><span><b>{hidePartner ? "User" : partner.name}</b><span>{other||"No status"}</span></span><button ref={trigger} onClick={()=>setOpen(true)} aria-label="Set your chat status">Change your status</button></div>}</div>:inbox?<div className="dd-dm-notes"><button ref={trigger} className="dd-dm-note" onClick={()=>setOpen(true)} aria-label="Set your note or status"><span className="dd-dm-note-bubble">{own||"Share a thought..."}</span><Avatar person={personById(me!)}/><small>Your note</small><i aria-hidden="true">+</i></button><button className="dd-dm-note" onClick={()=>setOpen(true)} aria-label={`${hidePartner ? "User" : partner.name} note: ${other||"No note shared"}`}><span className="dd-dm-note-bubble">{other||"No note yet"}</span>{hidePartner ? <span className="dd-avatar dd-avatar-neutral" aria-hidden="true" /> : <Avatar person={partner}/>}<small>{hidePartner ? "User" : partner.name}</small></button></div>:<button
         ref={trigger}
         className="dd-availability-pill"
-        aria-label={`Chat status: ${hidePartner ? "Partner" : partner.name}${other ? `, ${other}` : online ? ", Online" : ", no status"}. Set your status`}
+        aria-label={`Chat status: ${hidePartner ? "User" : partner.name}${other ? `, ${other}` : online ? ", Online" : ", no status"}. Set your status`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
@@ -153,7 +153,7 @@ export function ChatStatus({
             </button>
           </header>
           <div className="dd-availability-current">
-            <strong>{hidePartner ? "Partner" : partner.name}</strong>
+            <strong>{hidePartner ? "User" : partner.name}</strong>
             <span>
               {other || "No status shared"}
               {online ? " · Online" : ""}

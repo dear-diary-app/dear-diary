@@ -15,7 +15,7 @@ export function PrivacySettings() {
         <div className="dd-settings-fold-content">
         <Toggle label="Share typing activity" hint="Let your partner see typing dots while you write in chat. No draft text is sent." on={sharingTyping} onChange={v => {try {saveShareTyping(uid,v);setSharingTyping(v);setMessage('Saved for your account on this device.');}catch{setMessage('Could not save on this device. Your previous choice remains.');}}}/>
         <p className="dd-card-note">On by default. Typing signals are temporary, stop when you leave or pause, and are not stored. This choice applies only to this account on this device.</p>
-        <Toggle label="Hide partner identity" hint="Show your partner as a plain circle called Partner in chat and on the status page. Messages and notifications are untouched." on={hidePartner} onChange={v => { setHidePartner(uid, v); setHidePartnerState(v); }} />
+        <Toggle label="Hide partner identity" hint="Show your partner as a plain circle called User in chat and on the status page. Messages and notifications are untouched." on={hidePartner} onChange={v => { setHidePartner(uid, v); setHidePartnerState(v); }} />
         <p className="dd-card-note">A screen-only view for this device. It changes nothing for your partner and is never sent to the server. Turn it off to see their photo and name again.</p>
         {message && <p className="dd-card-note" role="status">{message}</p>}
         </div></details>
