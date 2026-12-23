@@ -1,4 +1,5 @@
 import{GKQuiz}from'./GKQuiz';
+import{useHidePartner,setHidePartner}from'./hidePartner';
 import{chatDraftKey,readDraft,writeDraft}from'./localDraft';
 import{ChatLinkPreview,LinkedChatText}from'./ChatLinks';
 import{TruthDareForm,TruthDareCard,truthDareQuery,isTruthDare}from'./TruthDare';
@@ -17,7 +18,7 @@ import pack from './sticker-pack.json';
 import { useChat, type ChatMsg } from './ChatStore';
 import { Avatar } from './ui';
 import type { Person } from './model';
-import { ArrowLeft, XIcon } from './icons';
+import { ArrowLeft, XIcon, Eye, EyeOff } from './icons';
 import { MAX_PHOTOS, prepareImage } from './chatImages';
 import { Thumb, Viewer } from './ChatPhotos';
 import { ViewOnceBubble, ViewOnceChip } from './ViewOnce';
@@ -200,6 +201,7 @@ export function ChatView({ partner }: { partner: Person }) {
     const [weatherBusy,setWeatherBusy]=useState(false);
     useEffect(()=>()=>weatherController.current?.abort(),[]);
     const chat = useChat();
+    const hidePartner = useHidePartner(chat.uid);
     const customStyle=chatStyleProps(useChatStyle(chat.uid));
     const navigate = useNavigate();
     // Go back to wherever the chat was opened from; if it was opened directly, go home.
@@ -446,12 +448,13 @@ export function ChatView({ partner }: { partner: Person }) {
             selected={selected === m.id} gif={m.gif_id ? gifs.items[m.gif_id] : undefined} gifError={gifs.error} retryGif={gifs.retry} onSelect={() => setSelected(s => s === m.id ? null : m.id)} onTap={() => setSelected(null)} onOpen={() => {heldAt.current=Date.now();setSelected(m.id);}} onPhoto={(paths, i) => setViewer({ paths, i })} onReply={() => startReply(m.id)} onMore={() => { input.current?.blur(); setEmojiFor(m.id); }} onJump={jump} flash={flash === m.id} lastMine={m.id === lastMineId} />);
     });
 
-    return <>{desktop && <DesktopConversations/>}<main {...(profileOpen ? { inert: '' } : {})} aria-hidden={profileOpen || undefined} className="dd-chat" {...customStyle} style={{...customStyle.style,...(vh?{height:vh}:{})}} aria-label={`Chat with ${partner.name}`}
+    return <>{desktop && <DesktopConversations/>}<main {...(profileOpen ? { inert: '' } : {})} aria-hidden={profileOpen || undefined} className="dd-chat" {...customStyle} style={{...customStyle.style,...(vh?{height:vh}:{})}} aria-label={hidePartner ? 'Chat with your partner' : `Chat with ${partner.name}`}
         onPointerDownCapture={e => { if(!(e.target as Element).closest('.dd-truth-card button'))dismissOpeningUnread();if (selected && !(e.target as Element).closest('.dd-chat-actions, .dd-chat-head-actions, .dd-chat-back, .dd-emoji-picker')) setSelected(null); }}>
         <WeatherScene chat/><header className="dd-chat-head">
             <button type="button" className="dd-chat-back" onClick={() => selected ? setSelected(null) : leave()} aria-label={selected ? "Cancel selection" : "Back"}><ArrowLeft size={22} /></button>
-            {selected ? <div className="dd-chat-selection"><h1>1 selected</h1><p>Choose a reaction</p></div> : <Link to="/chat/profile" state={{ ddChatProfile: true }} className="dd-chat-contact" aria-label={`View ${partner.name}'s profile`} onClick={()=>input.current?.blur()}><Avatar person={partner} size="sm" />
-            <div className={`dd-contact-label${chat.partnerOnline?' is-online':''}`}><h1>{partner.name}</h1><p aria-live="polite" aria-hidden={!chat.partnerOnline||undefined}>Online</p></div></Link>}
+            {selected ? <div className="dd-chat-selection"><h1>1 selected</h1><p>Choose a reaction</p></div> : <Link to="/chat/profile" state={{ ddChatProfile: true }} className="dd-chat-contact" aria-label={hidePartner ? 'View partner profile' : `View ${partner.name}'s profile`} onClick={()=>input.current?.blur()}>{hidePartner ? <span className="dd-avatar dd-avatar-sm dd-avatar-neutral" aria-hidden="true" /> : <Avatar person={partner} size="sm" />}
+            <div className={`dd-contact-label${chat.partnerOnline?' is-online':''}`}><h1>{hidePartner ? 'Partner' : partner.name}</h1><p aria-live="polite" aria-hidden={!chat.partnerOnline||undefined}>Online</p></div></Link>}
+            {!selected && <button type="button" className={`dd-chat-hide${hidePartner ? ' is-on' : ''}`} aria-pressed={hidePartner} aria-label={hidePartner ? 'Show partner name and photo' : 'Hide partner name and photo'} title={hidePartner ? 'Show partner name and photo' : 'Hide partner name and photo'} onClick={() => setHidePartner(chat.uid, !hidePartner)}>{hidePartner ? <Eye size={20} /> : <EyeOff size={20} />}</button>}
             {!selected&&!pageLocked&&<GKQuiz online={chat.partnerOnline}/>}{<div className={`dd-chat-status-group${selMsg?' is-hidden':''}`}>{<ChatPins uid={chat.uid} request={pinRequest} onState={setPinnedIds} onJump={async id=>{stick.current=false;for(let i=0;i<21;i++){const el=scroller.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);if(el){jump(id);return true;}if(i===20)return false;await chat.loadOlder();await new Promise(r=>setTimeout(r,40));}return false;}}/>}<button type="button" className="dd-chat-topics-toggle" aria-label="Conversation topics" aria-expanded={topicsOpen} aria-controls="chat-conversation-topics" aria-busy={topicBusy} disabled={topicBusy||recording||!!editing||!!selected} onClick={toggleTopics}><span aria-hidden="true">✦</span></button></div>}
             {selMsg && !selMsg.state && <div className="dd-chat-head-actions">
                 <button type="button" className="dd-chat-more" aria-label="Message options" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(o => !o)}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg></button>

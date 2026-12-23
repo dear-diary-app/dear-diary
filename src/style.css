@@ -2267,3 +2267,10 @@ html[data-dd-native] .dd-shell:not(:has(> .dd-topbar)){padding-top:calc(10px + v
 .dd-story-header-label strong{min-width:0;flex:0 1 auto}
 .dd-story-header-song{min-width:0;max-width:100%;font-size:11px;line-height:1.35;font-weight:400;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd-story-media-stage{width:84%;max-width:min(740px,100%);margin-inline:auto;justify-self:center;box-sizing:border-box}
+/* Hide partner identity: a plain circle instead of the partner's photo, and a one-tap eye toggle in chat. */
+.dd-avatar.dd-avatar-neutral { position:relative; background:rgba(128,120,124,.26); color:transparent; overflow:hidden; }
+.dd-avatar.dd-avatar-neutral::before { content:""; position:absolute; top:20%; left:50%; transform:translateX(-50%); width:32%; height:32%; border-radius:50%; background:rgba(255,255,255,.6); }
+.dd-avatar.dd-avatar-neutral::after { content:""; position:absolute; bottom:-8%; left:50%; transform:translateX(-50%); width:62%; height:40%; border-radius:50% 50% 0 0; background:rgba(255,255,255,.6); }
+.dd-chat-head .dd-chat-hide { flex:none; display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; opacity:.7; cursor:pointer; }
+.dd-chat-head .dd-chat-hide.is-on { opacity:1; background:rgba(128,120,124,.2); }
+.dd-chat-head .dd-chat-hide:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
