@@ -476,7 +476,7 @@ export function ChatView({ partner }: { partner: Person }) {
             {chat.hasMore && <button type="button" className="dd-chat-older" onClick={() => { const el = scroller.current; const h = el?.scrollHeight ?? 0; void chat.loadOlder().then(() => requestAnimationFrame(() => { if (el) el.scrollTop += el.scrollHeight - h; })); }}>Load earlier messages</button>}
             {!chat.loaded && !chat.loadError && <p className="dd-chat-empty" role="status">Opening your chat...</p>}
             {chat.loadError && <p className="dd-chat-empty" role="alert">Could not load the chat. <button type="button" className="dd-chat-link" onClick={chat.reload}>Try again</button></p>}
-            {chat.loaded && chat.messages.length === 0 && <div className="dd-chat-empty"><img src={art('rose-heart')} alt="" width="84" height="84" /><p>Say hi to {partner.name}. Only the two of you can see this chat.</p></div>}
+            {chat.loaded && chat.messages.length === 0 && <div className="dd-chat-empty"><img src={art('rose-heart')} alt="" width="84" height="84" /><p>Say hi to {hidePartner ? 'Partner' : partner.name}. Only the two of you can see this chat.</p></div>}
             {items}
             {chat.partnerTyping && !profileOpen && <div className="dd-chat-row is-theirs dd-typing-row" role="status" aria-label={`${partner.name} is typing`}><div className="dd-chat-msg dd-chat-typing-bubble"><span className="dd-typing-word">typing</span><span className="dd-typing-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
         </div>
