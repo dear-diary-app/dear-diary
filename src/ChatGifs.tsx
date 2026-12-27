@@ -266,6 +266,7 @@ export function GifMedia({ gif }: { gif: Gif }) {
         height={gif.height}
         muted
         playsInline
+        disableRemotePlayback
         preload="metadata"
         aria-label={`${gif.title}${playing ? "" : ended ? " - tap to replay" : " - tap to play"}`}
         onClick={onTap}
