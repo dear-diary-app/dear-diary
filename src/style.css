@@ -1159,14 +1159,10 @@ input::selection, textarea::selection { background:rgba(123,134,111,.35); }
 .dd-gif-grid img { display:block; width:100%; height:85px; object-fit:cover; }
 .dd-gif-grid span { display:block; padding:4px; font:10px system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#66505a; }
 .dd-gif-more { display:block; margin:8px auto; }
-.dd-gif-picker footer { display:flex; align-items:center; gap:8px; flex-shrink:0; margin-top:7px; }
-.dd-gif-picker footer img { width:100px; height:auto; background:#000; border-radius:3px; }
-.dd-gif-picker footer span { font:10px/1.4 system-ui,sans-serif; color:#856b73; }
 .dd-gif-media { position:relative; width:min(240px,60vw); max-width:100%; overflow:hidden; border-radius:12px; background:#e7dfdf; }
 .dd-gif-media > img, .dd-gif-media > video { display:block; width:100%; height:auto; max-height:280px; object-fit:contain; background:#e7dfdf; }
 .dd-gif-media > video { cursor:pointer; }
 .dd-gif-play { position:absolute; bottom:5px; right:5px; padding:5px 8px; min-height:28px; border:0; border-radius:10px; background:#211920d9; color:#fff; font:10px system-ui,sans-serif; }
-.dd-gif-credit { display:block; width:min(240px,60vw); max-width:100%; margin:4px 0; color:inherit; opacity:.8; font:10px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
 .dd-gif-preview { display:flex; flex-direction:column; align-items:center; padding:2px 0 8px; }
 .dd-gif-preview > div:last-child { display:flex; gap:8px; margin-top:4px; }
 .dd-gif-placeholder { display:grid; place-items:center; gap:8px; width:min(240px,60vw); min-height:150px; font:12px/1.5 system-ui,sans-serif; }
@@ -1176,7 +1172,7 @@ input::selection, textarea::selection { background:rgba(123,134,111,.35); }
 .dd-app[data-theme="midnight"] .dd-gif-search input { background:#302730; color:#f0e3e6; border-color:#51414b; }
 .dd-app[data-theme="midnight"] :is(.dd-gif-search button,.dd-gif-preview > div > button,.dd-gif-more) { background:#573a4a; border-color:#785369; color:#f0e3e6; }
 .dd-app[data-theme="midnight"] :is(.dd-gif-grid > button,.dd-gif-media) { background:#302730; }
-.dd-app[data-theme="midnight"] :is(.dd-gif-picker footer span,.dd-gif-grid span) { color:#c3aeb7; }
+.dd-app[data-theme="midnight"] :is(.dd-gif-grid span) { color:#c3aeb7; }
 
 /* Partner info stays above chat, preserving its draft and scroll position. */
 .dd-chat-contact { display:flex; align-items:center; gap:10px; min-width:0; color:inherit; text-decoration:none; border-radius:16px; }

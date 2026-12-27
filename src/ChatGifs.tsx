@@ -277,22 +277,6 @@ export function GifMedia({ gif }: { gif: Gif }) {
     </div>
   );
 }
-export function GifCredit({ gif }: { gif: Gif }) {
-  return (
-    <a
-      className="dd-gif-credit"
-      href={gif.page}
-      target="_blank"
-      rel="noopener noreferrer"
-      referrerPolicy="no-referrer"
-      onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-    >
-      GIPHY
-    </a>
-  );
-}
 function GifGridPreview({ gif }: { gif: Gif }) {
   const ref = useRef<HTMLImageElement>(null),
     [visible, setVisible] = useState(false),
@@ -482,13 +466,7 @@ export function GifPicker({
         {busy && <p role="status">Searching...</p>}
         {error && <p role="alert">{error}</p>}
       </div>
-      <dialog ref={preview} className="dd-gif-caption-dialog" aria-label="GIF preview" onCancel={e=>{e.preventDefault();if(!sendingRef.current)setSelected(null);}}><header><strong>GIF preview</strong><button type="button" aria-label="Close GIF preview" disabled={!!sending} onClick={()=>setSelected(null)}><XIcon size={18}/></button></header>{selected&&<><div className="dd-gif-caption-media"><GifMedia gif={selected}/><GifCredit gif={selected}/></div><label className="dd-field"><span>Caption <small>optional</small></span><textarea aria-label="GIF caption" rows={2} maxLength={2000} placeholder="Add a caption..." value={caption} disabled={!!sending||attempted} onChange={e=>setCaption(e.target.value)}/></label>{sendError&&<p role="alert">{sendError} Your GIF and caption are kept for retry.</p>}<footer><button type="button" className="dd-btn dd-btn-ghost" disabled={!!sending} onClick={()=>setSelected(null)}>Back</button><button type="button" className="dd-btn dd-btn-primary" disabled={!!sending} onClick={()=>void send(selected)}>{sending?'Sending...':sendError?'Retry send':'Send GIF'}</button></footer></>}</dialog>
-      <footer>
-        <img
-          src={`${import.meta.env.BASE_URL}giphy-powered.png`}
-          alt="Powered by GIPHY"
-        />
-      </footer>
+      <dialog ref={preview} className="dd-gif-caption-dialog" aria-label="GIF preview" onCancel={e=>{e.preventDefault();if(!sendingRef.current)setSelected(null);}}><header><strong>GIF preview</strong><button type="button" aria-label="Close GIF preview" disabled={!!sending} onClick={()=>setSelected(null)}><XIcon size={18}/></button></header>{selected&&<><div className="dd-gif-caption-media"><GifMedia gif={selected}/></div><label className="dd-field"><span>Caption <small>optional</small></span><textarea aria-label="GIF caption" rows={2} maxLength={2000} placeholder="Add a caption..." value={caption} disabled={!!sending||attempted} onChange={e=>setCaption(e.target.value)}/></label>{sendError&&<p role="alert">{sendError} Your GIF and caption are kept for retry.</p>}<footer><button type="button" className="dd-btn dd-btn-ghost" disabled={!!sending} onClick={()=>setSelected(null)}>Back</button><button type="button" className="dd-btn dd-btn-primary" disabled={!!sending} onClick={()=>void send(selected)}>{sending?'Sending...':sendError?'Retry send':'Send GIF'}</button></footer></>}</dialog>
     </section>
   );
 }
