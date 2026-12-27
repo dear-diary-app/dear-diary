@@ -5,6 +5,7 @@ export type Gif = {
   title: string;
   url: string;
   preview?: string;
+  mp4?: string;
   still: string;
   page: string;
   author: string;
@@ -29,6 +30,7 @@ function cleanGif(g: any): Gif | null {
   if (!g || !isGifId(g.id) || g.rating !== "g") return null;
   const im = g.images?.fixed_width ?? g.images?.original;
   const url = safeUrl(im?.webp || im?.url),
+    mp4 = safeUrl(im?.mp4 || g.images?.original_mp4?.mp4),
     still = safeUrl(
       g.images?.fixed_width_still?.url || g.images?.original_still?.url,
     ),
@@ -39,6 +41,7 @@ function cleanGif(g: any): Gif | null {
   const preview = safeUrl(small?.webp || small?.url) || url;
   return {
     preview,
+    mp4: mp4 || undefined,
     id: g.id,
     title: String(g.title || "GIF").slice(0, 160),
     url,
@@ -178,42 +181,97 @@ export function useChatGifs(ids: string[]) {
     },
   };
 }
+const GIF_PLAY_MS = 5000;
 export function GifMedia({ gif }: { gif: Gif }) {
-  const [playing, setPlaying] = useState(
-      () =>
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        !(navigator as any).connection?.saveData,
-    ),
+  // A sent GIF plays for five seconds, then holds its last frame. It starts
+  // stopped (so reopening the chat never auto-plays), and a tap replays it.
+  const [playing, setPlaying] = useState(false),
+    [ended, setEnded] = useState(false),
     [failed, setFailed] = useState(false);
+  const video = useRef<HTMLVideoElement>(null),
+    timer = useRef(0);
+  const clear = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = 0;
+  };
+  useEffect(() => clear, []);
+  const holdLastFrame = () => {
+    const v = video.current;
+    if (!v) return;
+    try {
+      v.pause();
+      const d = v.duration;
+      if (Number.isFinite(d) && d > 0) v.currentTime = Math.max(0, d - 0.05);
+    } catch {
+      /* ignore */
+    }
+  };
+  const stopNow = () => {
+    clear();
+    if (video.current) holdLastFrame();
+    setPlaying(false);
+    setEnded(true);
+  };
+  const play = () => {
+    clear();
+    const v = video.current;
+    if (v) {
+      try {
+        v.currentTime = 0;
+        void v.play().catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    }
+    setPlaying(true);
+    setEnded(false);
+    timer.current = window.setTimeout(stopNow, GIF_PLAY_MS);
+  };
+  const onTap = () => {
+    if (playing) stopNow();
+    else play();
+  };
+  if (!gif.mp4) {
+    // No playable rendition: fall back to the animated image, holding the
+    // still frame after five seconds instead of a last frame.
+    return (
+      <div className="dd-gif-media">
+        <img
+          src={playing ? gif.url : gif.still}
+          alt={gif.title}
+          width={gif.width}
+          height={gif.height}
+          draggable={false}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onClick={onTap}
+          onLoad={(e) => {
+            setFailed(false);
+            e.currentTarget.classList.add("dd-media-ready");
+          }}
+          onError={() => setFailed(true)}
+        />
+        {failed && <span className="dd-gif-failed">GIF could not load</span>}
+      </div>
+    );
+  }
   return (
     <div className="dd-gif-media">
-      <img
-        src={playing ? gif.url : gif.still}
-        alt={gif.title}
+      <video
+        ref={video}
+        className="dd-gif-video"
+        src={gif.mp4}
+        poster={gif.still}
         width={gif.width}
         height={gif.height}
-        draggable={false}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onLoad={(e) => {
-          setFailed(false);
-          e.currentTarget.classList.add("dd-media-ready");
-        }}
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={`${gif.title}${playing ? "" : ended ? " - tap to replay" : " - tap to play"}`}
+        onClick={onTap}
+        onLoadedData={(e) => e.currentTarget.classList.add("dd-media-ready")}
         onError={() => setFailed(true)}
       />
-      <button
-        type="button"
-        className="dd-gif-play"
-        aria-label={playing ? "Pause GIF" : "Play GIF"}
-        onPointerDown={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          setPlaying((v) => !v);
-        }}
-      >
-        {playing ? "Pause" : "Play"} GIF
-      </button>
       {failed && <span className="dd-gif-failed">GIF could not load</span>}
     </div>
   );

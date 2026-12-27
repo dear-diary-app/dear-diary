@@ -22,7 +22,7 @@ import { ArrowLeft, XIcon, Eye, EyeOff } from './icons';
 import { MAX_PHOTOS, prepareImage } from './chatImages';
 import { Thumb, Viewer } from './ChatPhotos';
 import { ViewOnceBubble, ViewOnceChip } from './ViewOnce';
-import { GifPicker, GifMedia, GifCredit, useChatGifs, type Gif } from './ChatGifs';
+import { GifPicker, GifMedia, useChatGifs, type Gif } from './ChatGifs';
 import { EmojiPicker } from './EmojiPicker';
 import { quickReactions } from './reactions';
 import { ChatProfile } from './ChatProfile';
@@ -175,7 +175,7 @@ function Row({ arrive, m, mine, partner, original, selected, onSelect, onTap, on
             {parseFeedReply(m.body)&&<Link className="dd-chat-feed-link" to={`/?post=${parseFeedReply(m.body)!.id}`}>📷 Shared moment<small>Open private feed post</small></Link>}
             {m.view_once&&<ViewOnceBubble m={m} mine={mine} uid={chat.uid} sending={m.state === 'sending'}/>}
             {m.images.length > 0 && <div className={`dd-chat-photos n${m.images.length}`}>{m.images.map((p, i) => <Thumb key={p} path={p} index={i} total={m.images.length} sending={m.state === 'sending'} onOpen={k => { if (Date.now() - noClick.current > 600) onPhoto(m.images, k); }} />)}{m.body.startsWith(IMAGE_CREDIT)&&imageNeedsCredit(m.body)&&<ImageCreditInfo body={m.body}/>}</div>}
-            {m.gif_id && <div className="dd-chat-gif">{gif ? <><GifMedia gif={gif}/><GifCredit gif={gif}/></> : <div className="dd-gif-placeholder">{gif === null ? 'GIF is unavailable.' : gifError || 'Loading GIF...'}{gifError && <button type="button" onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();retryGif();}}>Retry GIF</button>}</div>}</div>}
+            {m.gif_id && <div className="dd-chat-gif">{gif ? <GifMedia gif={gif}/> : <div className="dd-gif-placeholder">{gif === null ? 'GIF is unavailable.' : gifError || 'Loading GIF...'}{gifError && <button type="button" onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();retryGif();}}>Retry GIF</button>}</div>}</div>}
             {sticker ? <img className="dd-chat-sticker" src={art(m.sticker!)} alt={stickerName(m.sticker!)} width="128" height="128" draggable={false} />
                 : m.gif_id ? (m.body?<span className="dd-chat-text dd-gif-caption"><LinkedChatText text={m.body}/></span>:null) : m.sticker ? <span className="dd-chat-text">Sticker</span> : m.body ? ((isTruthDare(m.body)||isOneYear(m.body)||askQuery(m.body)!==null)&&!m.images.length?null:m.images.length>0&&m.body.startsWith(IMAGE_CREDIT)?(imageUserCaption(m.body)?<span className="dd-chat-text">{imageUserCaption(m.body)}</span>:null):<EffectText text={parseFeedReply(m.body)?.text??m.body} effect={m.effect} id={m.id} createdAt={m.created_at} recipient={!mine} account={chat.uid}/>) : null}
             {!m.state&&!m.sticker&&!m.gif_id&&!m.song&&!m.weather&&!m.audio&&!parseFeedReply(m.body)&&<ChatLinkPreview text={m.body} id={m.id} account={chat.uid} disabled={m.effect==='blur'}/>}
