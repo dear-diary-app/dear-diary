@@ -59,9 +59,9 @@ const Send = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="current
 const photoWord = (n: number) => n > 1 ? `${n} photos` : 'Photo';
 function snippet(m: ChatMsg) { if(m.view_once)return 'Photo'; if(m.gif_id)return m.body?'GIF: '+m.body.slice(0,90):'GIF'; if(isTruthDare(m.body))return 'Truth or dare challenge'; if(parseFeedReply(m.body))return 'Reply to a feed post'; if(m.effect==='blur')return 'Blurred message'; if(askQuery(m.body)!==null&&!m.images.length)return 'Question: '+askQuery(m.body); if(isOneYear(m.body)&&!m.images.length)return 'Our first year · Live timer'; if(m.images.length&&m.body.startsWith(IMAGE_CREDIT))return imageUserCaption(m.body)||photoWord(m.images.length); if(m.weather)return `Weather: ${m.weather.place} · ${Math.round(m.weather.temperature)}°C`; if(m.song)return `Song: ${m.song.title} · ${m.song.artist}`; if(m.audio)return 'Voice note'; if (m.gif_id) return 'GIF'; if (m.images.length) return m.body ? `${photoWord(m.images.length)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}` : photoWord(m.images.length); return m.sticker ? `Sticker: ${stickerName(m.sticker)}` : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body; }
 
-function Row({ arrive, m, mine, partner, original, selected, onSelect, onTap, onOpen, onPhoto, onReply, onJump, onMore, gif, gifError, retryGif, flash, lastMine }: {
+function Row({ arrive, m, mine, partner, hidePartner, original, selected, onSelect, onTap, onOpen, onPhoto, onReply, onJump, onMore, gif, gifError, retryGif, flash, lastMine }: {
     arrive: boolean; gif?: Gif | null; gifError: string; retryGif: () => void;
-    m: ChatMsg; mine: boolean; partner: Person; original?: ChatMsg; selected: boolean; onSelect: () => void; onTap: () => void; onPhoto: (paths: string[], i: number) => void; onOpen: () => void; onReply: () => void; onJump: (id: string) => void; onMore: () => void; flash: boolean; lastMine: boolean;
+    m: ChatMsg; mine: boolean; partner: Person; hidePartner: boolean; original?: ChatMsg; selected: boolean; onSelect: () => void; onTap: () => void; onPhoto: (paths: string[], i: number) => void; onOpen: () => void; onReply: () => void; onJump: (id: string) => void; onMore: () => void; flash: boolean; lastMine: boolean;
 }) {
     const chat = useChat();
     const [dx, setDx] = useState(0);
@@ -159,14 +159,14 @@ function Row({ arrive, m, mine, partner, original, selected, onSelect, onTap, on
         <div className={`dd-chat-msg${sticker ? ' is-sticker' : ''}${m.images.length ? ' has-photos' : ''}${m.state === 'failed' ? ' is-failed' : ''}${m.state === 'sending' ? ' is-sending' : ''}`}
             style={{ transform: dx ? `translateX(${dx * dir}px)` : undefined, transition: rest ? 'transform .26s cubic-bezier(.2,.8,.25,1)' : 'none' }}
             onClickCapture={e=>{if(e.target instanceof Element&&e.target.closest('[data-effect-control]')&&Date.now()-noClick.current<600){e.preventDefault();e.stopPropagation();}}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onContextMenu={e => e.preventDefault()}
-            role="button" tabIndex={0} aria-label={`${mine ? 'Your' : `${partner.name}'s`} message: ${snippet(m)}. Press Enter for actions.`}
+            role="button" tabIndex={0} aria-label={`${mine ? 'Your' : hidePartner ? 'Their' : `${partner.name}'s`} message: ${snippet(m)}. Press Enter for actions.`}
             onKeyDown={e => { if(e.target!==e.currentTarget)return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } else if (e.key === 'r') { e.preventDefault(); onReply(); } }}>
             {heartPop>0&&<span key={heartPop} className="dd-heart-pop" aria-hidden="true"><Heart/></span>}
             {m.reply_to && <button type="button" className="dd-chat-quote" disabled={!original} onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); original && onJump(original.id); }}>
-                <strong>{original ? (original.sender_id === chat.uid ? 'You' : partner.name) : 'Message'}</strong>
+                <strong>{original ? (original.sender_id === chat.uid ? 'You' : hidePartner ? 'User' : partner.name) : 'Message'}</strong>
                 <span>{original ? snippet(original) : 'Original message is not available'}</span>
             </button>}
-            {!m.gif_id&&isTruthDare(m.body)&&<TruthDareCard id={m.id} mine={mine} sender={partner.name} onReply={onReply}/>}
+            {!m.gif_id&&isTruthDare(m.body)&&<TruthDareCard id={m.id} mine={mine} sender={hidePartner ? 'User' : partner.name} onReply={onReply}/>}
             {!m.gif_id&&askQuery(m.body)!==null&&!m.images.length&&<QuestionCard id={m.id} question={askQuery(m.body)!} mine={mine}/>}
             {isOneYear(m.body)&&!m.images.length&&!m.song&&!m.weather&&!m.audio&&!m.sticker&&!m.gif_id&&<OneYearCard/>}
             {m.weather && <ChatWeatherCard weather={m.weather}/>}
@@ -444,7 +444,7 @@ export function ChatView({ partner }: { partner: Person }) {
         const d = dayKey.format(new Date(m.created_at));
         if (d !== lastDay) { lastDay = d; items.push(<p key={`d${d}`} className="dd-chat-day"><span>{dayLabel(m.created_at)}</span></p>); }
         if(openingUnread?.first===m.id)items.push(<div className="dd-unread-divider" key="opening-unread" role="status"><span>{openingUnread.ids.length} unread {openingUnread.ids.length===1?'message':'messages'}</span></div>);
-        items.push(<Row key={m.id} arrive={arrivals.has(m.id)} m={m} mine={m.sender_id === chat.uid} partner={partner} original={m.reply_to ? byId.get(m.reply_to) : undefined}
+        items.push(<Row key={m.id} arrive={arrivals.has(m.id)} m={m} mine={m.sender_id === chat.uid} partner={partner} hidePartner={hidePartner} original={m.reply_to ? byId.get(m.reply_to) : undefined}
             selected={selected === m.id} gif={m.gif_id ? gifs.items[m.gif_id] : undefined} gifError={gifs.error} retryGif={gifs.retry} onSelect={() => setSelected(s => s === m.id ? null : m.id)} onTap={() => setSelected(null)} onOpen={() => {heldAt.current=Date.now();setSelected(m.id);}} onPhoto={(paths, i) => setViewer({ paths, i })} onReply={() => startReply(m.id)} onMore={() => { input.current?.blur(); setEmojiFor(m.id); }} onJump={jump} flash={flash === m.id} lastMine={m.id === lastMineId} />);
     });
 
@@ -478,7 +478,7 @@ export function ChatView({ partner }: { partner: Person }) {
             {chat.loadError && <p className="dd-chat-empty" role="alert">Could not load the chat. <button type="button" className="dd-chat-link" onClick={chat.reload}>Try again</button></p>}
             {chat.loaded && chat.messages.length === 0 && <div className="dd-chat-empty"><img src={art('rose-heart')} alt="" width="84" height="84" /><p>Say hi to {hidePartner ? 'User' : partner.name}. Only the two of you can see this chat.</p></div>}
             {items}
-            {chat.partnerTyping && !profileOpen && <div className="dd-chat-row is-theirs dd-typing-row" role="status" aria-label={`${partner.name} is typing`}><div className="dd-chat-msg dd-chat-typing-bubble"><span className="dd-typing-word">typing</span><span className="dd-typing-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
+            {chat.partnerTyping && !profileOpen && <div className="dd-chat-row is-theirs dd-typing-row" role="status" aria-label={`${hidePartner ? 'User' : partner.name} is typing`}><div className="dd-chat-msg dd-chat-typing-bubble"><span className="dd-typing-word">typing</span><span className="dd-typing-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
         </div>
         {viewer && <Viewer paths={viewer.paths} start={viewer.i} onClose={() => setViewer(null)} />}
         {emojiFor && byId.has(emojiFor) && <EmojiPicker uid={chat.uid} selected={byId.get(emojiFor)?.reactions[chat.uid]} onPick={e => chat.react(emojiFor, e)} onClose={() => { setEmojiFor(null); setSelected(null); }} />}
@@ -492,7 +492,7 @@ export function ChatView({ partner }: { partner: Person }) {
             <ScheduledChat initialEffect={scheduleEffect} draft={text} blocked={truthDareQuery(text)!==null||ddaiQuery(text)!==null||!!replyTo||!!editing||staged.length>0||(askQuery(text)!==null||isOneYear(text)||imageQuery(text)!==null||musicQuery(text)!==null||text.trim().toLowerCase()==='/weather')} request={scheduleRequest} onSaved={()=>{setText('');chat.typing(false);requestAnimationFrame(grow);}}/>
             {editing && <div className="dd-chat-replybar"><Pencil /><div><strong>Editing message</strong><span>Change the text, then tap send</span></div>
                 <button type="button" onPointerDown={e => e.preventDefault()} onClick={stopEdit} aria-label="Cancel edit"><XIcon size={16} /></button></div>}
-            {replyTo && <div className="dd-chat-replybar"><Reply /><div><strong>Replying to {original ? (original.sender_id === chat.uid ? 'yourself' : partner.name) : 'message'}</strong><span>{original ? snippet(original) : 'Original message is not available'}</span></div>
+            {replyTo && <div className="dd-chat-replybar"><Reply /><div><strong>Replying to {original ? (original.sender_id === chat.uid ? 'yourself' : hidePartner ? 'User' : partner.name) : 'message'}</strong><span>{original ? snippet(original) : 'Original message is not available'}</span></div>
                 <button type="button" onPointerDown={e => e.preventDefault()} onClick={() => setReplyTo(null)} aria-label="Cancel reply"><XIcon size={16} /></button></div>}
             {staged.length > 0 && <div className="dd-chat-staged" aria-label="Photos to send">{staged.map((x, i) => <div key={x.id} className="dd-chat-staged-item"><img src={x.url} alt={`Photo ${i + 1} to send`} draggable={false} /><button type="button" onPointerDown={e => e.preventDefault()} onClick={() => setStaged(prev => { URL.revokeObjectURL(x.url); return prev.filter(y => y.id !== x.id); })} aria-label={`Remove photo ${i + 1}`}><XIcon size={14} /></button></div>)}<span>{staged.length}/{MAX_PHOTOS}</span>{!editing&&<ViewOnceChip on={viewOnce} onChange={setViewOnce}/>}</div>}
             {!editing&&!staged.length&&askQuery(text)!==null&&<p className="dd-chat-note">Daily question · Type /ask your question (max 300 characters). One per person per IST day. Answers are final.</p>}
@@ -505,7 +505,7 @@ export function ChatView({ partner }: { partner: Person }) {
             {recording&&!profileOpen?<VoiceRecorder replyTo={replyTo} autoStart onClose={()=>setRecording(false)} onSend={(blob,duration,mime,peaks)=>{chat.sendVoice(blob,duration,mime,peaks,replyTo);setReplyTo(null);stick.current=true;}}/>:<div className="dd-chat-bar">
                 <ChatAttachments compact={text.length>0} gifDisabled={gifSending||!!editing||staged.length>0} disabled={gifSending||!!editing} trayOpen={trayOpen} onGif={()=>{input.current?.blur();setTrayOpen(o=>!o);}} onPhoto={()=>fileInput.current?.click()} onTranslate={()=>{const el=input.current;const start=el?.selectionStart??0,end=el?.selectionEnd??0;const selected=start!==end;setTrayOpen(false);chat.typing(false);setTranslation({full:text,selected,start:selected?start:0,end:selected?end:text.length,text:selected?text.slice(start,end):text});}}/>
                 <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={e => { void pick(e.target.files); }} />
-                <textarea ref={input} rows={1} disabled={askBusy} value={text} maxLength={2000} placeholder="Message" aria-label={`Message ${partner.name}`} enterKeyHint="enter"
+                <textarea ref={input} rows={1} disabled={askBusy} value={text} maxLength={2000} placeholder="Message" aria-label={`Message ${hidePartner ? 'User' : partner.name}`} enterKeyHint="enter"
                     onChange={e => { dismissOpeningUnread();setText(e.target.value); grow(); chat.typing(truthDareQuery(e.target.value)===null&&ddaiQuery(e.target.value)===null&&!!e.target.value.trim()); }}
                     onFocus={() => { document.documentElement.classList.add('dd-chat-typing'); if(!gifSending)setTrayOpen(false); }}
                     onBlur={() => { document.documentElement.classList.remove('dd-chat-typing'); chat.typing(false); }}

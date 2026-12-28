@@ -181,40 +181,18 @@ export function useChatGifs(ids: string[]) {
     },
   };
 }
-const GIF_PLAY_MS = 5000;
+const GIF_LOOPS = 3;
 export function GifMedia({ gif }: { gif: Gif }) {
-  // A sent GIF plays for five seconds, then holds its last frame. It starts
+  // A sent GIF plays three full loops, then holds its last frame. It starts
   // stopped (so reopening the chat never auto-plays), and a tap replays it.
   const [playing, setPlaying] = useState(false),
     [ended, setEnded] = useState(false),
     [failed, setFailed] = useState(false);
   const video = useRef<HTMLVideoElement>(null),
-    timer = useRef(0);
-  const clear = () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = 0;
-  };
-  useEffect(() => clear, []);
-  const holdLastFrame = () => {
+    loops = useRef(0);
+  const start = () => {
     const v = video.current;
-    if (!v) return;
-    try {
-      v.pause();
-      const d = v.duration;
-      if (Number.isFinite(d) && d > 0) v.currentTime = Math.max(0, d - 0.05);
-    } catch {
-      /* ignore */
-    }
-  };
-  const stopNow = () => {
-    clear();
-    if (video.current) holdLastFrame();
-    setPlaying(false);
-    setEnded(true);
-  };
-  const play = () => {
-    clear();
-    const v = video.current;
+    loops.current = 0;
     if (v) {
       try {
         v.currentTime = 0;
@@ -225,15 +203,40 @@ export function GifMedia({ gif }: { gif: Gif }) {
     }
     setPlaying(true);
     setEnded(false);
-    timer.current = window.setTimeout(stopNow, GIF_PLAY_MS);
+  };
+  const stopNow = () => {
+    const v = video.current;
+    try {
+      v?.pause();
+    } catch {
+      /* ignore */
+    }
+    setPlaying(false);
+    setEnded(true);
   };
   const onTap = () => {
     if (playing) stopNow();
-    else play();
+    else start();
+  };
+  const onEnded = () => {
+    const v = video.current;
+    if (!v) return;
+    if (loops.current < GIF_LOOPS - 1) {
+      loops.current += 1;
+      try {
+        v.currentTime = 0;
+        void v.play().catch(() => {});
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
+    setPlaying(false);
+    setEnded(true);
   };
   if (!gif.mp4) {
-    // No playable rendition: fall back to the animated image, holding the
-    // still frame after five seconds instead of a last frame.
+    // No playable rendition, so loops cannot be counted: the still frame shows
+    // until a tap, which plays the animated image in place.
     return (
       <div className="dd-gif-media">
         <img
@@ -270,6 +273,7 @@ export function GifMedia({ gif }: { gif: Gif }) {
         preload="metadata"
         aria-label={`${gif.title}${playing ? "" : ended ? " - tap to replay" : " - tap to play"}`}
         onClick={onTap}
+        onEnded={onEnded}
         onLoadedData={(e) => e.currentTarget.classList.add("dd-media-ready")}
         onError={() => setFailed(true)}
       />
@@ -277,6 +281,7 @@ export function GifMedia({ gif }: { gif: Gif }) {
     </div>
   );
 }
+
 function GifGridPreview({ gif }: { gif: Gif }) {
   const ref = useRef<HTMLImageElement>(null),
     [visible, setVisible] = useState(false),
