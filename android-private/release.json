@@ -1,5 +1,5 @@
 {
- "code": 36,
- "version": "2.25",
- "notes": "Diary lock and reading time moved to 11 PM (new)\nWriting now stays open until 11:00 PM IST. Pages publish and your partner's page opens at 11:00 PM instead of 10 PM.\nReminders moved with it: writing reminder 10:00 PM, 15 minutes left 10:45 PM, reading time 11:00 PM, and the /ask reminder 11:30 PM. The notification text now says 11 PM.\n\nInstall over the existing app without uninstalling or clearing data."
+ "code": 37,
+ "version": "2.26",
+ "notes": "Chat GIFs now play three loops and stop on the last frame.\nTap a GIF in the chat to replay it; GIFs start still when you open the chat.\n\nInstall over the existing app without uninstalling or clearing data."
 }
