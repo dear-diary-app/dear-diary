@@ -1997,6 +1997,8 @@ html.dd-chat-typing .dd-dock-frost{display:none}
 .dd-home-diary-link>span:not(.dd-avatar){display:flex;flex-direction:column;min-width:0;flex:1;gap:3px}
 .dd-home-diary-link strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-home-diary-link small{font-size:10px;opacity:.6}
+.dd-home-play-link{margin:8px 0 0;flex:none}
+.dd-home-play-icon{flex-shrink:0;width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(150deg,#f0dbe6,#e3d4f0);color:#7a4a66;font:600 14px/1 system-ui,sans-serif}
 .dd-home-diary-link>svg{opacity:.6;flex-shrink:0}
 .dd-home-schedule{margin-top:9px;border-bottom:1px solid rgba(150,130,140,.2);font-size:11px}
 .dd-home-schedule summary{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:31px;list-style:none}

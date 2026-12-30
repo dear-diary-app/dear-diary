@@ -171,6 +171,7 @@ export function Home() {
                   <section className="dd-home-diary-shortcuts" aria-label="Your two diaries">
                     {peopleOwnFirst(auth.me).map(p => <Link key={p.id} to={`/pin/${p.id}`} className="dd-home-diary-link"><Avatar person={p} size="sm"/><span><strong>{p.id === auth.me ? "Your diary" : `${p.name}'s diary`}</strong><small>{store.unreadLatest(otherId(p.id), now) ? "New page" : "Open diary"}</small></span><BookOpen size={18}/></Link>)}
                   </section>
+                  <Link to="/sudoku" className="dd-home-diary-link dd-home-play-link" aria-label="Play Sudoku together"><span className="dd-home-play-icon" aria-hidden="true">5</span><span><strong>Play Sudoku</strong><small>One board for the two of you</small></span><ChevronRight size={18}/></Link>
                   <details className="dd-home-schedule"><summary><PhaseIcon size={14}/><span>{sched.phase === 'writing' ? 'Writing time' : sched.phase === 'quiet' ? 'Quiet time' : 'Reading time'}</span><small>{fmtCountdown(sched.countdownMs)} until {sched.next}</small><ChevronRight size={14}/></summary><div><p><CalendarDays size={14}/> {fmtDateLong(todayKey(now))}</p><p><Clock size={14}/> {istClock(now)} IST</p><p>{sched.label}</p><p>{fmtCountdown(sched.countdownMs)} until {sched.next}</p></div></details>
                 </aside></>}
 
