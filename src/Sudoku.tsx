@@ -554,7 +554,7 @@ export function Sudoku() {
                   key={n}
                   type="button"
                   className="dd-sudoku-key"
-                  disabled={!cell || cell === null || busy || locked || remaining[n] <= 0}
+                  disabled={cell === null || busy || locked || remaining[n] <= 0}
                   onClick={() => cell !== null && void place(cell, n)}
                   aria-label={`Place ${n}, ${remaining[n]} left`}
                 >

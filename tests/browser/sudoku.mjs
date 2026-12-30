@@ -89,16 +89,24 @@ assert.ok(givens>=27&&givens<=45,'a real puzzle with clues');
 const empty=await p.locator('.dd-sudoku-cell:not(.is-given)').first();
 const idx=await p.evaluate(()=>{const els=[...document.querySelectorAll('.dd-sudoku-cell')];return els.findIndex(e=>!e.classList.contains('is-given'));});
 const sol=match.solution[idx];
-const wrong=sol===9?1:sol+1;
-await p.locator('.dd-sudoku-cell').nth(idx).evaluate(el=>el.click());
-await p.locator('.dd-sudoku-key:not([disabled])').first().waitFor({timeout:4000});
+const counts=(bd)=>{const c=new Array(10).fill(0);bd.forEach(v=>{if(v)c[v]++;});return c;};
+const pickWrong=(cellIdx)=>{const c=counts(match.board);for(let v=1;v<=9;v++)if(v!==match.solution[cellIdx]&&c[v]<9)return v;return 0;};
+const wrong=pickWrong(idx);
+for(let k=0;k<4;k++){
+  await p.locator('.dd-sudoku-cell').nth(idx).evaluate(el=>el.click());
+  await p.waitForTimeout(250);
+  if(await p.locator('.dd-sudoku-key:not([disabled])').count())break;
+}
 await p.locator('.dd-sudoku-key').nth(wrong-1).evaluate(el=>el.click());
 await p.waitForTimeout(400);
 const mistakes=await p.locator('.dd-sudoku-mistakes span').innerText();
 console.log('after wrong:',mistakes);
 assert.ok(/1 of 3/.test(mistakes),'a wrong number counts a mistake');
-await p.locator('.dd-sudoku-cell').nth(idx).evaluate(el=>el.click());
-await p.locator('.dd-sudoku-key:not([disabled])').first().waitFor({timeout:4000});
+for(let k=0;k<4;k++){
+  await p.locator('.dd-sudoku-cell').nth(idx).evaluate(el=>el.click());
+  await p.waitForTimeout(250);
+  if(await p.locator('.dd-sudoku-key:not([disabled])').count())break;
+}
 await p.locator('.dd-sudoku-key').nth(sol-1).evaluate(el=>el.click());
 await p.waitForTimeout(400);
 const cellText=await p.locator('.dd-sudoku-cell').nth(idx).innerText();
@@ -113,13 +121,24 @@ await p.waitForTimeout(400);
 const chat=await p.locator('.dd-sudoku-messages').innerText();
 console.log('chat:',JSON.stringify(chat.replace(/\n/g,' | ')));
 assert.ok(chat.includes('row 2 e help lagbe'),'chat message appears');
-await p.screenshot({path:'/downloads/shots-sudoku/3-board.png',fullPage:true});
+// leave a cell selected so the pad shows as active, then frame pad + chat together
+const nextEmpty=await p.evaluate(()=>{const els=[...document.querySelectorAll('.dd-sudoku-cell')];return els.findIndex(e=>!e.classList.contains('is-given')&&!e.textContent.trim());});
+if(nextEmpty>=0){await p.locator('.dd-sudoku-cell').nth(nextEmpty).evaluate(el=>el.click());await p.waitForTimeout(250);}
+await p.evaluate(()=>{const pad=document.querySelector('.dd-sudoku-pad');if(pad)window.scrollTo(0,pad.getBoundingClientRect().top+window.scrollY-8);});
+await p.waitForTimeout(300);
+await p.screenshot({path:'/downloads/shots-sudoku/3-board.png'});
+await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+await p.waitForTimeout(300);
+await p.screenshot({path:'/downloads/shots-sudoku/5-bottom.png'});
 // two more mistakes end the match
 for(let k=0;k<2;k++){
   const i=await p.evaluate(()=>{const els=[...document.querySelectorAll('.dd-sudoku-cell')];return els.findIndex(e=>!e.classList.contains('is-given')&&!e.textContent.trim());});
-  const s=match.solution[i];const w=s===9?1:s+1;
-  await p.locator('.dd-sudoku-cell').nth(i).evaluate(el=>el.click());
-  await p.locator('.dd-sudoku-key:not([disabled])').first().waitFor({timeout:4000});
+  const w=pickWrong(i);
+  for(let k=0;k<4;k++){
+    await p.locator('.dd-sudoku-cell').nth(i).evaluate(el=>el.click());
+    await p.waitForTimeout(250);
+    if(await p.locator('.dd-sudoku-key:not([disabled])').count())break;
+  }
   await p.locator('.dd-sudoku-key').nth(w-1).evaluate(el=>el.click());
   await p.waitForTimeout(500);
 }
@@ -132,7 +151,12 @@ assert.ok(/mistakes/i.test(result),'result shows mistakes');
 const chatGone=await p.locator('.dd-sudoku-chat').count();
 console.log('chat box after finish:',chatGone);
 assert.equal(chatGone,0,'chat is gone once the match ends');
-await p.screenshot({path:'/downloads/shots-sudoku/4-result.png',fullPage:true});
+await p.locator('.dd-sudoku-result').scrollIntoViewIfNeeded();
+await p.waitForTimeout(300);
+await p.screenshot({path:'/downloads/shots-sudoku/4-result.png'});
+await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+await p.waitForTimeout(300);
+await p.screenshot({path:'/downloads/shots-sudoku/6-result-bottom.png'});
 // play again creates a fresh match
 await p.locator('.dd-sudoku-result-actions .dd-btn-primary').scrollIntoViewIfNeeded();
 await p.locator('.dd-sudoku-result-actions .dd-btn-primary').evaluate(el=>el.click());

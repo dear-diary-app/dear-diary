@@ -3,7 +3,7 @@
  padding-top:calc(max(var(--dd-native-safe-top,0px),env(safe-area-inset-top,0px)) + 10px);
  padding-left:calc(max(var(--dd-native-safe-left,0px),env(safe-area-inset-left,0px)) + 14px);
  padding-right:calc(max(var(--dd-native-safe-right,0px),env(safe-area-inset-right,0px)) + 14px);
- padding-bottom:calc(150px + max(var(--dd-native-safe-bottom,0px),env(safe-area-inset-bottom,0px)));
+ padding-bottom:calc(196px + max(var(--dd-native-safe-bottom,0px),env(safe-area-inset-bottom,0px)));
 }
 .dd-sudoku>.dd-topbar{position:relative;top:auto;margin:0;padding-top:0;flex-wrap:nowrap;min-height:44px;box-sizing:border-box}
 .dd-sudoku-head{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
@@ -71,14 +71,14 @@
 .dd-sudoku-board.is-done .dd-sudoku-cell.is-theirs{background:#f3f0fd}
 
 /* pad */
-.dd-sudoku-pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0 0}
+.dd-sudoku-pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0 16px;padding:8px 7px;border-radius:16px;background:#ffffff66;border:1px solid #ffffff95;position:relative;z-index:2}
 .dd-sudoku-key{display:grid;gap:1px;place-items:center;padding:8px 0 6px;border-radius:12px;border:1px solid #e6dae2;background:#ffffff85;color:#4b3550}
 .dd-sudoku-key strong{font:600 15px/1 system-ui,sans-serif}
 .dd-sudoku-key small{font-size:8.5px;opacity:.5}
-.dd-sudoku-key:disabled{opacity:.35}
+.dd-sudoku-key:disabled{opacity:.55}
 
 /* result */
-.dd-sudoku-result{margin:14px 0 0;padding:16px 14px;border-radius:20px;background:#ffffff7d;border:1px solid #ffffffa0}
+.dd-sudoku-result{margin:14px 0 0;position:relative;z-index:2;padding:16px 14px;border-radius:20px;background:#ffffff7d;border:1px solid #ffffffa0}
 .dd-sudoku-result h2{font-size:18px;margin:0 0 4px}
 .dd-sudoku-result>p{font-size:12px;margin:0 0 12px;opacity:.7}
 .dd-sudoku-result table{width:100%;border-collapse:collapse;font-size:12px}
@@ -93,7 +93,7 @@
 .dd-sudoku-end p{font-size:12px;margin:0;width:100%;text-align:center}
 
 /* chat */
-.dd-sudoku-chat{margin:16px 0 0;padding:13px 12px;border-radius:18px;background:#ffffff70;border:1px solid #ffffff95}
+.dd-sudoku-chat{margin:0 0 0;position:relative;z-index:1;padding:13px 12px;border-radius:18px;background:#ffffff70;border:1px solid #ffffff95}
 .dd-sudoku-chat h2{font-size:12.5px;margin:0 0 8px;display:flex;gap:7px;align-items:baseline}
 .dd-sudoku-chat h2 span{font-size:10px;font-weight:400;opacity:.55}
 .dd-sudoku-messages{max-height:168px;overflow-y:auto;display:grid;gap:6px;padding:2px 0 4px}
@@ -106,6 +106,13 @@
 .dd-sudoku-chat form{display:flex;gap:7px;margin-top:8px}
 .dd-sudoku-chat input{flex:1;min-width:0;border-radius:12px;border:1px solid #e6dae2;background:#ffffffc0;padding:9px 11px;font-size:12.5px;color:inherit}
 .dd-sudoku-foot{margin-top:18px}
+@media(max-width:430px){
+ .dd-sudoku-board{max-width:min(88vw,372px)}
+ .dd-sudoku-head{margin:4px 0 10px}
+ .dd-sudoku-hud{margin:0 0 8px}
+ .dd-sudoku-hud .dd-sudoku-clock{padding:7px 9px}
+ .dd-sudoku-pad{margin:8px 0 12px;padding:6px}
+}
 @media(max-width:380px){
  .dd-sudoku-mistakes span{font-size:9px}
  .dd-sudoku-clock strong{font-size:13px}
