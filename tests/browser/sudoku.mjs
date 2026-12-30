@@ -134,7 +134,8 @@ console.log('chat box after finish:',chatGone);
 assert.equal(chatGone,0,'chat is gone once the match ends');
 await p.screenshot({path:'/downloads/shots-sudoku/4-result.png',fullPage:true});
 // play again creates a fresh match
-await p.locator('.dd-sudoku-result-actions .dd-btn-primary').click({force:true});
+await p.locator('.dd-sudoku-result-actions .dd-btn-primary').scrollIntoViewIfNeeded();
+await p.locator('.dd-sudoku-result-actions .dd-btn-primary').evaluate(el=>el.click());
 await p.locator('.dd-sudoku-waiting').waitFor();
 await p.getByRole('button',{name:'Start the match'}).click();
 await p.locator('.dd-sudoku-board').waitFor();

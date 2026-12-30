@@ -3,7 +3,7 @@
  padding-top:calc(max(var(--dd-native-safe-top,0px),env(safe-area-inset-top,0px)) + 10px);
  padding-left:calc(max(var(--dd-native-safe-left,0px),env(safe-area-inset-left,0px)) + 14px);
  padding-right:calc(max(var(--dd-native-safe-right,0px),env(safe-area-inset-right,0px)) + 14px);
- padding-bottom:calc(104px + max(var(--dd-native-safe-bottom,0px),env(safe-area-inset-bottom,0px)));
+ padding-bottom:calc(150px + max(var(--dd-native-safe-bottom,0px),env(safe-area-inset-bottom,0px)));
 }
 .dd-sudoku>.dd-topbar{position:relative;top:auto;margin:0;padding-top:0;flex-wrap:nowrap;min-height:44px;box-sizing:border-box}
 .dd-sudoku-head{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
@@ -87,7 +87,7 @@
 .dd-sudoku-result tbody th{text-align:left;font-weight:600;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-sudoku-result tr.is-best{background:#f6e7ef}
 .dd-sudoku-result tr.is-best th,.dd-sudoku-result tr.is-best td{font-weight:700;color:#7a2f55}
-.dd-sudoku-result-actions{display:flex;gap:8px;margin:14px 0 0}
+.dd-sudoku-result-actions{display:flex;gap:8px;margin:14px 0 8px;position:relative;z-index:2}
 .dd-sudoku-result-actions .dd-btn{flex:1}
 .dd-sudoku-end{margin:12px 0 0;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .dd-sudoku-end p{font-size:12px;margin:0;width:100%;text-align:center}
