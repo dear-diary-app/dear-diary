@@ -450,7 +450,7 @@ export function Sudoku() {
               </button>
             ))}
           </div>
-          <button className="dd-btn dd-btn-primary dd-sudoku-go" disabled={busy || locked} onClick={() => { try { setError("A"); void start(); setError("B"); } catch (err) { setError("THREW " + String(err)); } }}>
+          <button className="dd-btn dd-btn-primary dd-sudoku-go" disabled={busy || locked} onClick={() => void start()}>
             {busy ? "Opening..." : "Create a match"}
           </button>
           <p className="dd-sudoku-fine">
